@@ -161,3 +161,5 @@
 a:hover > .ik3, a:hover .ik3, button:hover .ik3 { transform: translate(-2px, -4px); }
 @media (prefers-reduced-motion: reduce) { .ik3 { transition: none; } }
 .jonli.nocode .j-stage { overflow-x: clip; }
+.jfr.db { order: -1; }
+[data-theme="dark"] .j-stage { color-scheme: dark; }
