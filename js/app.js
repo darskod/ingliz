@@ -782,30 +782,36 @@
         return 'Natijalar';
     }
 
+    // Qidiruv uçun: «örganmoq», «organmoq» va «o'rganmoq» bir xil topilsin
+    function fold(s) {
+        return String(s || '').toLowerCase()
+            .replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ö/g, 'o').replace(/ğ/g, 'g')
+            .replace(/['‘’ʻʼ`´]/g, '');
+    }
     function viewSearch(q) {
         var input = $('#searchInput');
         if (input && input.value !== q && document.activeElement !== input) input.value = q;
         var html = '<div class="page-head"><span class="eyebrow">Qidiruv</span><h1>«' + esc(q) + '»</h1></div>';
-        var nq = q.trim().toLowerCase();
+        var nq = fold(q.trim());
         if (nq.length < 2) { app.innerHTML = html + '<div class="card empty"><span class="big">🔎</span>Kamida 2 ta harf yozing.</div>'; return 'Qidiruv'; }
         var res = [];
         LESSONS.forEach(function (l) {
-            var hay = (l.t + ' ' + l.uz + ' ' + stripTags(l.s) + ' ' + stripTags(l.b) + ' ' + (l.ex || []).map(function (e) { return e.join(' '); }).join(' ')).toLowerCase();
-            var score = (l.t + ' ' + l.uz).toLowerCase().indexOf(nq) >= 0 ? 3 : hay.indexOf(nq) >= 0 ? 1 : 0;
+            var hay = fold((l.t + ' ' + l.uz + ' ' + stripTags(l.s) + ' ' + stripTags(l.b) + ' ' + (l.ex || []).map(function (e) { return e.join(' '); }).join(' ')));
+            var score = fold(l.t + ' ' + l.uz).indexOf(nq) >= 0 ? 3 : hay.indexOf(nq) >= 0 ? 1 : 0;
             if (score) res.push({ s: score, h: '<a class="result" href="#/dars/' + l.id + '"><span class="result-kind">' + l.lv + ' · Dars</span><b> ' + esc(l.t) + '</b><small>' + esc(l.uz) + '</small></a>' });
         });
         ALL_WORDS.forEach(function (w) {
-            var en = w.en.toLowerCase(), uz = w.uz.toLowerCase();
-            var score = en === nq || uz === nq ? 4 : en.indexOf(nq) === 0 || uz.indexOf(nq) === 0 ? 2.5 : (en.indexOf(nq) >= 0 || uz.indexOf(nq) >= 0) ? 2 : w.ex.toLowerCase().indexOf(nq) >= 0 ? 0.5 : 0;
+            var en = fold(w.en), uz = fold(w.uz);
+            var score = en === nq || uz === nq ? 4 : en.indexOf(nq) === 0 || uz.indexOf(nq) === 0 ? 2.5 : (en.indexOf(nq) >= 0 || uz.indexOf(nq) >= 0) ? 2 : fold(w.ex).indexOf(nq) >= 0 ? 0.5 : 0;
             if (score) res.push({ s: score, h: '<div class="result" style="display:flex;gap:10px;align-items:center">' + sayBtn(w.en) + '<a href="#/lugat/' + w.topic + '" style="text-decoration:none;color:inherit;flex:1"><span class="result-kind">Söz · ' + esc(VOCAB_BY_ID[w.topic].t) + '</span><b> ' + esc(w.en) + '</b> — ' + esc(w.uz) + (w.ex ? '<small>' + esc(w.ex) + '</small>' : '') + '</a></div>' });
         });
         PHRASES.forEach(function (p) {
             p.list.forEach(function (x) {
-                if ((x.en + ' ' + x.uz).toLowerCase().indexOf(nq) >= 0) res.push({ s: 1.5, h: '<div class="result" style="display:flex;gap:10px;align-items:center">' + sayBtn(x.en) + '<a href="#/iboralar/' + p.id + '" style="text-decoration:none;color:inherit;flex:1"><span class="result-kind">Ibora · ' + esc(p.t) + '</span><b> ' + esc(x.en) + '</b><small>' + esc(x.uz) + '</small></a></div>' });
+                if (fold(x.en + ' ' + x.uz).indexOf(nq) >= 0) res.push({ s: 1.5, h: '<div class="result" style="display:flex;gap:10px;align-items:center">' + sayBtn(x.en) + '<a href="#/iboralar/' + p.id + '" style="text-decoration:none;color:inherit;flex:1"><span class="result-kind">Ibora · ' + esc(p.t) + '</span><b> ' + esc(x.en) + '</b><small>' + esc(x.uz) + '</small></a></div>' });
             });
         });
         SOUNDS.forEach(function (s) {
-            if ((s.t + ' ' + s.ipa + ' ' + stripTags(s.b) + ' ' + (s.words || []).join(' ') + ' ' + (s.pairs || []).map(function (p) { return p.join(' '); }).join(' ')).toLowerCase().indexOf(nq) >= 0)
+            if (fold(s.t + ' ' + s.ipa + ' ' + stripTags(s.b) + ' ' + (s.words || []).join(' ') + ' ' + (s.pairs || []).map(function (p) { return p.join(' '); }).join(' ')).indexOf(nq) >= 0)
                 res.push({ s: 1.2, h: '<a class="result" href="#/talaffuz#' + s.id + '"><span class="result-kind">Talaffuz</span><b> ' + esc(s.ipa) + ' — ' + esc(s.t) + '</b></a>' });
         });
         res.sort(function (a, b) { return b.s - a.s; });
