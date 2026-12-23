@@ -1,6 +1,6 @@
 /* Kundalik iboralar: inglizça | özbekça | eslatma (ixtiyoriy) */
 window.PHRASES = [
-{ id: "greetings", ico: "👋", t: "Salomlaşiş va tanişuv", en: "Greetings & introductions", tip: "birinçi taassurot uçun eng kerakli gaplar.", items: `
+{ id: "greetings", ico: "wave", t: "Salomlaşiş va tanişuv", en: "Greetings & introductions", tip: "birinçi taassurot uçun eng kerakli gaplar.", items: `
 Hello! / Hi! | Salom! | Hi — norasmiy
 Good morning. | Xayrli tong. | 12:00 gaça
 Good afternoon. | Xayrli kun. | 12:00 dan 18:00 gaça
@@ -18,7 +18,7 @@ See you later! | Keyinroq körişamiz! |
 Have a nice day! | Kuningiz yaxşi ötsin! |
 Goodbye. / Bye! | Xayr. |
 `, dialog: [["A", "Hi! I'm Anna. Nice to meet you."], ["B", "Nice to meet you too. I'm Humoyun."], ["A", "Where are you from, Humoyun?"], ["B", "I'm from Tashkent, Uzbekistan. And you?"], ["A", "I'm from Canada. What do you do?"], ["B", "I'm a teacher. I teach programming."]] },
-{ id: "polite", ico: "🙏", t: "Xuşmuomala iboralar", en: "Being polite", tip: "please, thank you va sorry — ingliz tilida juda köp işlatiladi.", items: `
+{ id: "polite", ico: "heart", t: "Xuşmuomala iboralar", en: "Being polite", tip: "please, thank you va sorry — ingliz tilida juda köp işlatiladi.", items: `
 Please. | Iltimos. |
 Thank you very much. | Katta rahmat. |
 You're welcome. | Arzimaydi. | rahmatga javob
@@ -34,7 +34,7 @@ How do you say this in English? | Buni inglizça qanday aytiladi? |
 Can I ask you something? | Sizdan bir narsa sörasam böladimi? |
 That's very kind of you. | Juda mehribonsiz. |
 ` },
-{ id: "cafe", ico: "☕", t: "Kafe va restoran", en: "At a café or restaurant", items: `
+{ id: "cafe", ico: "cup", t: "Kafe va restoran", en: "At a café or restaurant", items: `
 A table for two, please. | Ikki kişilik stol, iltimos. |
 Can I see the menu, please? | Menyuni körsam böladimi? |
 Are you ready to order? | Buyurtma berişga tayyormisiz? | ofitsiant söraydi
@@ -49,7 +49,7 @@ Can I have the bill, please? | Hisobni olsam böladimi? | AQŞda: the check
 Can I pay by card? | Karta bilan tölasam böladimi? |
 Keep the change. | Qaytimi qolsin. |
 `, dialog: [["Waiter", "Good evening. Are you ready to order?"], ["You", "Yes. I'd like the chicken soup, please."], ["Waiter", "Anything to drink?"], ["You", "Just some water, please."], ["Waiter", "Sure. Anything else?"], ["You", "No, that's all. Thank you."]] },
-{ id: "shop", ico: "🛍️", t: "Dökonda", en: "Shopping", items: `
+{ id: "shop", ico: "bag", t: "Dökonda", en: "Shopping", items: `
 How much is this? | Bu qança turadi? |
 How much are these? | Bular qança turadi? | köplik uçun
 I'm just looking, thanks. | Şunçaki körayapman, rahmat. | sotuvçi yordam taklif qilsa
@@ -63,7 +63,7 @@ Can I have a bag, please? | Paket bersangiz. |
 Can I return it? | Uni qaytarsam böladimi? |
 Can I have a receipt? | Çek bera olasizmi? |
 ` },
-{ id: "directions", ico: "🧭", t: "Yöl söraş va körsatiş", en: "Asking for directions", items: `
+{ id: "directions", ico: "compass", t: "Yöl söraş va körsatiş", en: "Asking for directions", items: `
 Excuse me, where is the station? | Keçirasiz, vokzal qayerda? |
 How do I get to the city centre? | Şahar markaziga qanday borsam böladi? |
 Is it far from here? | Bu yerdan uzoqmi? |
@@ -77,7 +77,7 @@ It's about ten minutes on foot. | Piyoda taxminan ön daqiqa. |
 You can't miss it. | Adaşib ketmaysiz. | oson topiladi
 Can you show me on the map? | Xaritada körsata olasizmi? |
 `, dialog: [["You", "Excuse me, how do I get to the museum?"], ["Man", "Go straight on and turn left at the traffic lights."], ["You", "Is it far?"], ["Man", "No, it's about five minutes on foot. It's opposite the park."], ["You", "Thank you very much!"], ["Man", "You're welcome."]] },
-{ id: "transport", ico: "🚆", t: "Transport va aeroport", en: "Transport & the airport", items: `
+{ id: "transport", ico: "train", t: "Transport va aeroport", en: "Transport & the airport", items: `
 A ticket to Samarkand, please. | Samarqandgaça bitta çipta, iltimos. |
 Single or return? | Bir tomonlamami yoki borib-kelişmi? |
 What time does the next train leave? | Keyingi poyezd soat neçada jönaydi? |
@@ -91,7 +91,7 @@ I've lost my luggage. | Yukimni yöqotib qöydim. |
 Can you take me to this address? | Meni şu manzilga olib borasizmi? | taksida
 Please stop here. | Iltimos, şu yerda töxtang. |
 ` },
-{ id: "hotel", ico: "🏨", t: "Mehmonxonada", en: "At a hotel", items: `
+{ id: "hotel", ico: "bed", t: "Mehmonxonada", en: "At a hotel", items: `
 I have a reservation. | Menda bron bor. |
 I'd like to check in, please. | Röyxatdan ötmoqçiman. |
 Do you have any rooms available? | Böş xonalaringiz bormi? |
@@ -103,7 +103,7 @@ The air conditioning doesn't work. | Konditsioner işlamayapti. |
 Could I have another towel? | Yana bitta söçiq bera olasizmi? |
 Could you call a taxi for me? | Menga taksi çaqirib bera olasizmi? |
 ` },
-{ id: "doctor", ico: "🏥", t: "Şifokor va dorixona", en: "At the doctor's", items: `
+{ id: "doctor", ico: "cross", t: "Şifokor va dorixona", en: "At the doctor's", items: `
 I don't feel well. | Özimni yaxşi his qilmayapman. |
 I'd like to make an appointment. | Qabulga yozilmoqçiman. |
 I have a headache. | Boşim oğriyapti. |
@@ -116,7 +116,7 @@ Do I need a prescription? | Retsept kerakmi? |
 Do you have something for a cold? | Şamollaşga qarşi biror narsa bormi? |
 Call an ambulance! | Tez yordam çaqiring! | favqulodda holat
 ` },
-{ id: "phone", ico: "📞", t: "Telefon va xabarlar", en: "On the phone", items: `
+{ id: "phone", ico: "phone", t: "Telefon va xabarlar", en: "On the phone", items: `
 Hello, this is Humoyun. | Alo, bu Humoyun. | «I am Humoyun» deyilmaydi
 Can I speak to Mr Brown, please? | Janob Braun bilan gaplaşsam böladimi? |
 Just a moment, please. | Bir daqiqa, iltimos. |
@@ -128,7 +128,7 @@ I think you have the wrong number. | Menimça, notöğri raqam terdingiz. |
 I'll text you the address. | Manzilni SMS qilib yuboraman. |
 Talk to you soon. | Tez orada gaplaşamiz. |
 ` },
-{ id: "smalltalk", ico: "🗣️", t: "Kiçik suhbat", en: "Small talk", tip: "notanişlar va hamkasblar bilan oddiy suhbatni boşlaş.", items: `
+{ id: "smalltalk", ico: "speech", t: "Kiçik suhbat", en: "Small talk", tip: "notanişlar va hamkasblar bilan oddiy suhbatni boşlaş.", items: `
 Lovely weather today, isn't it? | Bugun havo ajoyib, şunday emasmi? |
 How was your weekend? | Dam oliş kunlaringiz qanday ötdi? |
 What do you do in your free time? | Böş vaqtingizda nima qilasiz? |
@@ -140,7 +140,7 @@ I know what you mean. | Nima demoqçiligingizni tuşunaman. |
 By the way, ... | Aytgança, ... |
 It was nice talking to you. | Siz bilan suhbatlaşganimdan xursandman. |
 ` },
-{ id: "work", ico: "🧑‍💻", t: "Işda va darsda", en: "At work & in class", items: `
+{ id: "work", ico: "code", t: "Işda va darsda", en: "At work & in class", items: `
 Let's get started. | Boşlaymiz. |
 Does everyone agree? | Hamma rozimi? |
 I have a question. | Menda savol bor. |
@@ -154,7 +154,7 @@ Good job! / Well done! | Barakalla! |
 Let's take a short break. | Qisqa tanaffus qilaylik. |
 See you tomorrow. | Ertaga körişamiz. |
 ` },
-{ id: "emergency", ico: "🚨", t: "Favqulodda holatlar", en: "Emergencies", items: `
+{ id: "emergency", ico: "siren", t: "Favqulodda holatlar", en: "Emergencies", items: `
 Help! | Yordam beringlar! |
 Call the police! | Politsiya çaqiring! |
 I need a doctor. | Menga şifokor kerak. |

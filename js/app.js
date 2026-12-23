@@ -67,7 +67,7 @@
         while (S.days[dayKey(d)]) { c++; d = new Date(d.getTime() - DAY); }
         return c;
     }
-    function updateStreak() { var el = $('#streakChip'); if (el) el.textContent = '🔥 ' + streak() + ' kun'; }
+    function updateStreak() { var el = $('#streakChip'); if (el) el.textContent = '' + streak() + ' kun'; }
 
     /* ---------------- Ovoz (speechSynthesis) ---------------- */
     var synth = window.speechSynthesis;
@@ -416,18 +416,18 @@
         html += '</div>';
 
         html += '<div class="section-title"><h2>Nimani maşq qilamiz?</h2></div><div class="grid grid-2">' +
-            tile('#/lugat', '<svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/><path d="M7 8h1.5M15.5 8H17M7 11.5h1.5M15.5 11.5H17"/></svg>', 'Mavzuli luğat', VOCAB.length + ' mavzu, ' + ALL_WORDS.length + ' söz: tarjima, misol va tinglaş.') +
-            tile('#/kartalar', '<svg viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="12" height="16" rx="2" transform="rotate(8 12.5 11.5)"/><rect x="4" y="5" width="12" height="16" rx="2"/></svg>', 'Kartalar', 'Oraliqli takrorlaş: unutayotgan sözingiz özi qaytib keladi.') +
-            tile('#/iboralar', '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9h7M8.5 12h4.5"/></svg>', 'Kundalik iboralar', PHRASES.length + " vaziyat: kafe, yöl söraş, şifokor, iş suhbati…") +
-            tile('#/talaffuz', '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', 'Talaffuz', "Özbek tilida yöq tovuşlar: th, w, qisqa va çözik unlilar, urğu.") +
-            tile('#/natijalar', '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5L19 8"/></svg>', 'Natijalar', 'Har bir dars balli, örganilgan sözlar va kunlik faollik.') +
-            tile('#/darslar', '<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/></svg>', 'Grammatika', LESSONS.length + ' dars: to be dan reported speech gaça.') +
+            tile('#/lugat', 'book', 'Mavzuli luğat', VOCAB.length + ' mavzu, ' + ALL_WORDS.length + ' söz: tarjima, misol va tinglaş.') +
+            tile('#/kartalar', 'cards', 'Kartalar', 'Oraliqli takrorlaş: unutayotgan sözingiz özi qaytib keladi.') +
+            tile('#/iboralar', 'speech', 'Kundalik iboralar', PHRASES.length + " vaziyat: kafe, yöl söraş, şifokor, iş suhbati…") +
+            tile('#/talaffuz', 'sound', 'Talaffuz', "Özbek tilida yöq tovuşlar: th, w, qisqa va çözik unlilar, urğu.") +
+            tile('#/natijalar', 'chart', 'Natijalar', 'Har bir dars balli, örganilgan sözlar va kunlik faollik.') +
+            tile('#/darslar', 'path', 'Grammatika', LESSONS.length + ' dars: to be dan reported speech gaça.') +
             '</div>';
         app.innerHTML = html;
         return '';
     }
     function tile(href, ico, t, d) {
-        return '<a class="card tile" href="' + href + '"><span class="tile-ico" aria-hidden="true">' + ico + '</span><span><h3>' + t + '</h3><p>' + d + '</p></span></a>';
+        return '<a class="card tile" href="' + href + '">' + Ikon.cube(ico, 24) + '<span><h3>' + t + '</h3><p>' + d + '</p></span></a>';
     }
 
     function lessonItem(l) {
@@ -452,7 +452,7 @@
         if (!l) return viewNotFound();
         var idx = LESSONS.indexOf(l), prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
         var r = S.lessons[l.id];
-        var side = '<details class="lesson-side" id="lessonSide"' + (window.innerWidth > 900 ? ' open' : '') + '><summary>📘 Darslar röyxati (' + lessonStats().done + '/' + LESSONS.length + ')</summary>';
+        var side = '<details class="lesson-side" id="lessonSide"' + (window.innerWidth > 900 ? ' open' : '') + '><summary>Darslar röyxati (' + lessonStats().done + '/' + LESSONS.length + ')</summary>';
         ['A1', 'A2', 'B1'].forEach(function (lv) {
             side += '<div class="side-group">' + lv + ' · ' + LEVELS[lv].name + '</div>';
             LESSONS.filter(function (x) { return x.lv === lv; }).forEach(function (x) {
@@ -465,7 +465,7 @@
         var body = '<article><div class="card lesson-head"><div class="lesson-meta"><span class="level-tag lv-' + l.lv + '">' + l.lv + '</span><span class="badge">' + l.n + '-dars</span>' +
             (r ? '<span class="badge' + (r.done ? ' ok' : '') + '">' + (r.done ? '✓ Tugallangan · ' : 'Eng yaxşi natija: ') + r.best + '%</span>' : '') + '</div>' +
             '<h1>' + esc(l.t) + '</h1><p class="uz-title">' + esc(l.uz) + '</p><p>' + l.s + '</p></div>' +
-            '<div class="lesson-body">' + l.b + '</div>';
+            '<div id="jonliHost"></div><div class="lesson-body">' + l.b + '</div>';
         if (l.ex && l.ex.length) {
             body += '<h2>Misollar</h2><div class="examples">' + l.ex.map(function (e) {
                 return '<div class="example">' + sayBtn(e[0]) + '<div><div class="en-line">' + esc(e[0]) + '</div><div class="uz-line">' + esc(e[1]) + '</div></div></div>';
@@ -476,6 +476,8 @@
             (next ? '<a class="btn btn-primary" href="#/dars/' + next.id + '">' + esc(next.t) + '</a>' : '<a class="btn btn-primary" href="#/natijalar">Natijalarni köriş</a>') + '</nav></article>';
 
         app.innerHTML = '<div class="lesson-layout">' + side + body + '</div>';
+        var live = window.JONLI_EN && JONLI_EN[l.id];
+        if (live) $('#jonliHost').appendChild(Jonli.create(live, { title: live.t }));
         // Jadvallarni gorizontal aylantiriladigan qiliş
         $$('.lesson-body table', app).forEach(function (t) {
             t.classList.add('gt');
@@ -491,7 +493,7 @@
                 old.last = p; old.best = Math.max(old.best || 0, p); old.at = Date.now();
                 if (p >= 70) old.done = true;
                 S.lessons[l.id] = old; save();
-                toast(p >= 70 ? '🎉 Dars tugallandi: ' + p + '%' : 'Natija: ' + p + '%. 70% dan oşsa dars tugallanadi — yana bir bor urinib köring!');
+                toast(p >= 70 ? 'Dars tugallandi: ' + p + '%' : 'Natija: ' + p + '%. 70% dan oşsa dars tugallanadi — yana bir bor urinib köring!');
             }
         });
         return l.t;
@@ -501,7 +503,7 @@
         var html = '<div class="page-head"><span class="eyebrow">Söz boyligi</span><h1>Mavzuli luğat</h1><p>Har bir mavzuda sözlar, özbekça tarjima va misol gaplar. Söz yonidagi tugmani bosib tinglang, keyin test yoki kartalar bilan mustahkamlang.</p></div>';
         html += '<div class="grid grid-4">' + VOCAB.map(function (t) {
             var lc = learnedCount(t.list);
-            return '<a class="card topic-card" href="#/lugat/' + t.id + '"><span class="t-ico" aria-hidden="true">' + t.ico + '</span><h3>' + esc(t.t) + '</h3><p>' + esc(t.en) + ' · ' + t.list.length + ' söz</p>' +
+            return '<a class="card topic-card" href="#/lugat/' + t.id + '">' + Ikon.cube(t.ico, 24) + '<h3>' + esc(t.t) + '</h3><p>' + esc(t.en) + ' · ' + t.list.length + ' söz</p>' +
                 '<div class="bar green"><i style="width:' + pct(lc, t.list.length) + '%"></i></div><span class="muted small">' + lc + ' ta örganilgan</span></a>';
         }).join('') + '</div>';
         app.innerHTML = html;
@@ -526,7 +528,7 @@
         if (!t) return viewNotFound();
         tab = tab === 'test' ? 'test' : 'list';
         var lc = learnedCount(t.list), due = dueCount(t.list);
-        var html = '<div class="page-head"><a href="#/lugat" class="small">← Barça mavzular</a><h1>' + t.ico + ' ' + esc(t.t) + '</h1><p>' + esc(t.en) + ' · ' + t.list.length + ' söz · ' + lc + ' ta örganilgan' + (due ? ' · ' + due + ' ta takrorlaşga' : '') + '</p></div>';
+        var html = '<div class="page-head"><a href="#/lugat" class="small">← Barça mavzular</a>' + Ikon.cube(t.ico, 30) + '<h1>' + esc(t.t) + '</h1><p>' + esc(t.en) + ' · ' + t.list.length + ' söz · ' + lc + ' ta örganilgan' + (due ? ' · ' + due + ' ta takrorlaşga' : '') + '</p></div>';
         html += '<div class="btn-row" style="margin-bottom:16px"><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="list" class="' + (tab === 'list' ? 'active' : '') + '">📋 Sözlar</button><button type="button" role="tab" data-tab="test" class="' + (tab === 'test' ? 'active' : '') + '">✅ Test</button></div>' +
             '<a class="btn btn-accent" href="#/kartalar?t=' + t.id + '">🃏 Kartalarda örganiş</a></div><div id="topicHost"></div>';
         app.innerHTML = html;
@@ -560,7 +562,7 @@
         var topic = topicId && VOCAB_BY_ID[topicId] ? topicId : 'all';
         var html = '<div class="page-head"><span class="eyebrow">Oraliqli takrorlaş</span><h1>Kartalar</h1><p>Kartani bosib orqasini oçing va özingizni baholang. «Bildim» desangiz, karta keyinroq (1, 2, 4, 8… kundan keyin) qaytadi; «Bilmadim» — şu maşğulotning özida yana çiqadi.</p></div>';
         html += '<div class="fc-settings"><label class="sr-only" for="fcTopic">Mavzu</label><select id="fcTopic" class="sel"><option value="all">Barça mavzular</option>' +
-            VOCAB.map(function (t) { return '<option value="' + t.id + '"' + (t.id === topic ? ' selected' : '') + '>' + t.ico + ' ' + esc(t.t) + '</option>'; }).join('') + '</select>' +
+            VOCAB.map(function (t) { return '<option value="' + t.id + '"' + (t.id === topic ? ' selected' : '') + '>' + esc(t.t) + '</option>'; }).join('') + '</select>' +
             '<div class="tabs" id="fcDir"><button type="button" data-d="en-uz" class="' + (S.settings.dir === 'en-uz' ? 'active' : '') + '">EN → UZ</button><button type="button" data-d="uz-en" class="' + (S.settings.dir === 'uz-en' ? 'active' : '') + '">UZ → EN</button></div></div>';
         html += '<div class="fc-wrap" id="fcHost"></div>';
         app.innerHTML = html;
@@ -591,7 +593,7 @@
                 var words = topic === 'all' ? ALL_WORDS : VOCAB_BY_ID[topic].list;
                 var next = words.map(function (w) { return S.srs[w.key]; }).filter(Boolean).map(function (s) { return s.d; }).sort(function (a, b) { return a - b; })[0];
                 var unseen = words.filter(function (w) { return !S.srs[w.key]; }).length;
-                host.innerHTML = '<div class="card empty"><span class="big">' + (done ? '🎉' : '✅') + '</span><h2 style="margin-top:0">' + (done ? 'Bugungi takrorlaş tugadi!' : 'Hozirça takrorlaşga karta yöq') + '</h2>' +
+                host.innerHTML = '<div class="card empty"><span class="big">' + (done ? '' : '✅') + '</span><h2 style="margin-top:0">' + (done ? 'Bugungi takrorlaş tugadi!' : 'Hozirça takrorlaşga karta yöq') + '</h2>' +
                     '<p>' + (done ? done + ' ta kartani körib çiqdingiz. ' : '') +
                     (next ? 'Keyingi karta: <b>' + new Date(next).toLocaleDateString('uz-UZ') + '</b>. ' : '') +
                     (unseen ? 'Yangi sözlar: ' + unseen + ' ta (kuniga ' + S.settings.newPerDay + ' tadan, bugun yana ' + newLeftToday() + ' ta).' : 'Bu mavzudagi barça sözlar kartalarga qöşilgan.') + '</p>' +
@@ -643,7 +645,7 @@
     function viewPhrases() {
         var html = '<div class="page-head"><span class="eyebrow">Gapiriş</span><h1>Kundalik iboralar</h1><p>Real vaziyatlarda eng köp kerak böladigan tayyor gaplar. Har birini tinglab, ovoz çiqarib takrorlang — iboralarni butunligiça yodlaş grammatikadan ham tezroq natija beradi.</p></div>';
         html += '<div class="grid grid-3">' + PHRASES.map(function (p) {
-            return '<a class="card topic-card" href="#/iboralar/' + p.id + '"><span class="t-ico" aria-hidden="true">' + p.ico + '</span><h3>' + esc(p.t) + '</h3><p>' + esc(p.en) + ' · ' + p.list.length + ' ibora' + (p.dialog ? ' · dialog' : '') + '</p></a>';
+            return '<a class="card topic-card" href="#/iboralar/' + p.id + '">' + Ikon.cube(p.ico, 24) + '<h3>' + esc(p.t) + '</h3><p>' + esc(p.en) + ' · ' + p.list.length + ' ibora' + (p.dialog ? ' · dialog' : '') + '</p></a>';
         }).join('') + '</div>';
         app.innerHTML = html;
         return 'Iboralar';
@@ -662,7 +664,7 @@
     function viewPhraseTopic(id) {
         var p = PHRASE_BY_ID[id];
         if (!p) return viewNotFound();
-        var html = '<div class="page-head"><a href="#/iboralar" class="small">← Barça vaziyatlar</a><h1>' + p.ico + ' ' + esc(p.t) + '</h1><p>' + esc(p.en) + (p.tip ? ' — ' + p.tip : '') + '</p></div>';
+        var html = '<div class="page-head"><a href="#/iboralar" class="small">← Barça vaziyatlar</a>' + Ikon.cube(p.ico, 30) + '<h1>' + esc(p.t) + '</h1><p>' + esc(p.en) + (p.tip ? ' — ' + p.tip : '') + '</p></div>';
         html += '<div class="card" style="padding:8px 16px">' + p.list.map(function (x) {
             return '<div class="phrase">' + sayBtn(x.en) + '<div><div class="p-en">' + esc(x.en) + '</div><div class="p-uz">' + esc(x.uz) + '</div>' + (x.note ? '<span class="p-note">' + esc(x.note) + '</span>' : '') + '</div></div>';
         }).join('') + '</div>';
@@ -719,7 +721,7 @@
             '<div class="stat card"><b>' + st.done + '/' + st.total + '</b><span>dars tugallangan</span></div>' +
             '<div class="stat card"><b>' + learnedCount() + '</b><span>söz örganilgan · ' + studied + ' tasi kartalarda</span></div>' +
             '<div class="stat card"><b>' + dueCount() + '</b><span>karta bugun takrorlaşga</span></div>' +
-            '<div class="stat card"><b>🔥 ' + streak() + '</b><span>kun ketma-ket · bugun ' + (S.days[dayKey()] || 0) + ' ta faollik</span></div></div>';
+            '<div class="stat card"><b>' + streak() + '</b><span>kun ketma-ket · bugun ' + (S.days[dayKey()] || 0) + ' ta faollik</span></div></div>';
 
         // Oxirgi 28 kun faolligi
         var cells = '';
@@ -739,7 +741,7 @@
         }).join('') + '</div>';
         html += '<div class="card"><h3 style="margin-top:0">Luğat mavzulari</h3>' + VOCAB.map(function (t) {
             var lc = learnedCount(t.list);
-            return '<div class="prog-row"><a href="#/lugat/' + t.id + '">' + t.ico + ' ' + esc(t.t) + '</a><span class="sc' + (lc === t.list.length ? ' ok' : '') + '">' + lc + ' / ' + t.list.length + '</span></div>';
+            return '<div class="prog-row"><a href="#/lugat/' + t.id + '">' + Ikon(t.ico, 18) + ' ' + esc(t.t) + '</a><span class="sc' + (lc === t.list.length ? ' ok' : '') + '">' + lc + ' / ' + t.list.length + '</span></div>';
         }).join('') + '</div></div>';
 
         var accOpts = [['en-US', 'Amerika (en-US)'], ['en-GB', 'Britaniya (en-GB)']];
@@ -793,7 +795,7 @@
         if (input && input.value !== q && document.activeElement !== input) input.value = q;
         var html = '<div class="page-head"><span class="eyebrow">Qidiruv</span><h1>«' + esc(q) + '»</h1></div>';
         var nq = fold(q.trim());
-        if (nq.length < 2) { app.innerHTML = html + '<div class="card empty"><span class="big">🔎</span>Kamida 2 ta harf yozing.</div>'; return 'Qidiruv'; }
+        if (nq.length < 2) { app.innerHTML = html + '<div class="card empty"><span class="big"></span>Kamida 2 ta harf yozing.</div>'; return 'Qidiruv'; }
         var res = [];
         LESSONS.forEach(function (l) {
             var hay = fold((l.t + ' ' + l.uz + ' ' + stripTags(l.s) + ' ' + stripTags(l.b) + ' ' + (l.ex || []).map(function (e) { return e.join(' '); }).join(' ')));
@@ -816,13 +818,13 @@
         });
         res.sort(function (a, b) { return b.s - a.s; });
         html += res.length ? '<p class="muted">' + res.length + ' ta natija' + (res.length > 80 ? ' (birinçi 80 tasi)' : '') + '</p><div class="card" style="padding:4px 0">' + res.slice(0, 80).map(function (r) { return r.h; }).join('') + '</div>'
-            : '<div class="card empty"><span class="big">🤷</span>Heç narsa topilmadi. Boşqa söz bilan urinib köring (inglizça yoki özbekça).</div>';
+            : '<div class="card empty"><span class="big"></span>Heç narsa topilmadi. Boşqa söz bilan urinib köring (inglizça yoki özbekça).</div>';
         app.innerHTML = html;
         return 'Qidiruv';
     }
 
     function viewNotFound() {
-        app.innerHTML = '<div class="card empty"><span class="big">🧭</span><h2 style="margin-top:0">Sahifa topilmadi</h2><p>Bunday sahifa yöq yoki manzil özgargan.</p><a class="btn btn-primary" href="#/">Boş sahifaga qaytiş</a></div>';
+        app.innerHTML = '<div class="card empty"><span class="big"></span><h2 style="margin-top:0">Sahifa topilmadi</h2><p>Bunday sahifa yöq yoki manzil özgargan.</p><a class="btn btn-primary" href="#/">Boş sahifaga qaytiş</a></div>';
         return 'Topilmadi';
     }
 
@@ -832,7 +834,7 @@
         document.documentElement.setAttribute('data-theme', t);
     }
     function init() {
-        load(); applyTheme(); updateStreak();
+        load(); applyTheme(); updateStreak(); $$('[data-ik]').forEach(function (a) { a.insertAdjacentHTML('afterbegin', Ikon(a.dataset.ik, 17)); });
         $('#themeToggle').addEventListener('click', function () {
             var cur = document.documentElement.getAttribute('data-theme');
             S.settings.theme = cur === 'dark' ? 'light' : 'dark'; save(); applyTheme();

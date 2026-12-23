@@ -28,8 +28,10 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Caveat:wght@500..700&family=JetBrains+Mono:wght@400;600&display=swap">
-    <link rel="stylesheet" href="css/style.css?v=202612231425">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Caveat:wght@500..700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Caveat:wght@500..700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+    <link rel="stylesheet" href="css/style.css?v=202612231506">
+    <link rel="stylesheet" href="css/jonli.css?v=202612231506">
 </head>
 <body>
     <header class="site-header">
@@ -39,12 +41,12 @@
                 <span><span class="brand-text">Ingliz tili</span><span class="brand-sub">A1–B1 öquv yöli</span></span>
             </a>
             <nav class="main-nav" id="mainNav" aria-label="Asosiy menyu">
-                <a href="#/darslar" data-nav="darslar">📘 Darslar</a>
-                <a href="#/lugat" data-nav="lugat">🗂️ Luğat</a>
-                <a href="#/kartalar" data-nav="kartalar">🃏 Kartalar</a>
-                <a href="#/iboralar" data-nav="iboralar">💬 Iboralar</a>
-                <a href="#/talaffuz" data-nav="talaffuz">🔊 Talaffuz</a>
-                <a href="#/natijalar" data-nav="natijalar">📈 Natijalar</a>
+                <a href="#/darslar" data-nav="darslar" data-ik="path">Darslar</a>
+                <a href="#/lugat" data-nav="lugat" data-ik="book">Luğat</a>
+                <a href="#/kartalar" data-nav="kartalar" data-ik="cards">Kartalar</a>
+                <a href="#/iboralar" data-nav="iboralar" data-ik="speech">Iboralar</a>
+                <a href="#/talaffuz" data-nav="talaffuz" data-ik="sound">Talaffuz</a>
+                <a href="#/natijalar" data-nav="natijalar" data-ik="chart">Natijalar</a>
             </nav>
             <div class="header-tools">
                 <div class="search-box" role="search">
@@ -52,7 +54,7 @@
                     <label for="searchInput" class="sr-only">Qidiruv</label>
                     <input id="searchInput" type="search" placeholder="Qidiruv: söz, dars…" autocomplete="off">
                 </div>
-                <a class="streak-chip" id="streakChip" href="#/natijalar" title="Ketma-ket örganilgan kunlar">🔥 0 kun</a>
+                <a class="streak-chip" id="streakChip" href="#/natijalar" title="Ketma-ket örganilgan kunlar">0 kun</a>
                 <button class="icon-btn" id="themeToggle" title="Töq / yoruğ rejim" aria-label="Töq yoki yoruğ rejimni almaştiriş">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                 </button>
@@ -162,12 +164,15 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="js/lessons-a1.js?v=202612231425"></script>
-    <script src="js/lessons-a2.js?v=202612231425"></script>
-    <script src="js/lessons-b1.js?v=202612231425"></script>
-    <script src="js/vocab.js?v=202612231425"></script>
-    <script src="js/phrases.js?v=202612231425"></script>
-    <script src="js/sounds.js?v=202612231425"></script>
-    <script src="js/app.js?v=202612231425"></script>
+    <script defer src="js/lessons-a1.js?v=202612231506"></script>
+    <script defer src="js/lessons-a2.js?v=202612231506"></script>
+    <script defer src="js/lessons-b1.js?v=202612231506"></script>
+    <script defer src="js/vocab.js?v=202612231506"></script>
+    <script defer src="js/phrases.js?v=202612231506"></script>
+    <script defer src="js/sounds.js?v=202612231506"></script>
+    <script defer src="js/ikon.js?v=202612231506"></script>
+    <script defer src="js/jonli.js?v=202612231506"></script>
+    <script defer src="js/jonli-data.js?v=202612231506"></script>
+    <script defer src="js/app.js?v=202612231506"></script>
 </body>
 </html>

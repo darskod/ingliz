@@ -1,6 +1,6 @@
 /* Mavzuli luğat. Har bir qator: inglizça | özbekça | misol gap (ixtiyoriy) */
 window.VOCAB = [
-{ id: "family", ico: "👨‍👩‍👧", t: "Oila", en: "Family", words: `
+{ id: "family", ico: "family", t: "Oila", en: "Family", words: `
 mother | ona | My mother is a nurse.
 father | ota | My father works in a bank.
 parents | ota-ona | I live with my parents.
@@ -23,7 +23,7 @@ married | uylangan / turmuşga çiqqan | Are you married?
 single | turmuş qurmagan | He is still single.
 twins | egizaklar | My sisters are twins.
 ` },
-{ id: "numbers", ico: "🔢", t: "Sonlar va vaqt", en: "Numbers & time", words: `
+{ id: "numbers", ico: "digits", t: "Sonlar va vaqt", en: "Numbers & time", words: `
 one | bir |
 two | ikki |
 three | uç |
@@ -46,7 +46,7 @@ o'clock | soat (aniq) | It's five o'clock.
 early | erta | I get up early.
 late | keç | Sorry, I'm late.
 ` },
-{ id: "days", ico: "📅", t: "Kunlar, oylar, fasllar", en: "Days, months, seasons", words: `
+{ id: "days", ico: "calendar", t: "Kunlar, oylar, fasllar", en: "Days, months, seasons", words: `
 Monday | duşanba | I start work on Monday.
 Tuesday | seşanba |
 Wednesday | çorşanba | We meet every Wednesday.
@@ -70,7 +70,7 @@ week | hafta | twice a week
 month | oy | next month
 year | yil | last year
 ` },
-{ id: "colors", ico: "🎨", t: "Ranglar va şakllar", en: "Colours & shapes", words: `
+{ id: "colors", ico: "palette", t: "Ranglar va şakllar", en: "Colours & shapes", words: `
 red | qizil | a red dress
 blue | kök (havorang) | The sky is blue.
 green | yaşil | green tea
@@ -88,7 +88,7 @@ circle | doira | Draw a circle.
 square | kvadrat | a square table
 round | dumaloq | a round face
 ` },
-{ id: "body", ico: "🧍", t: "Tana a'zolari", en: "The body", words: `
+{ id: "body", ico: "person", t: "Tana a'zolari", en: "The body", words: `
 head | boş | My head hurts.
 face | yuz | She has a kind face.
 eye | köz | He has blue eyes.
@@ -109,7 +109,7 @@ foot / feet | oyoq (panja) | My feet are cold.
 knee | tizza | She hurt her knee.
 heart | yurak | Her heart is beating fast.
 ` },
-{ id: "food", ico: "🍎", t: "Ovqat va içimlik", en: "Food & drink", words: `
+{ id: "food", ico: "apple", t: "Ovqat va içimlik", en: "Food & drink", words: `
 bread | non | fresh bread
 meat | göşt | I don't eat meat.
 chicken | tovuq göşti | grilled chicken
@@ -138,7 +138,7 @@ dinner | keçki ovqat | Dinner is ready!
 delicious | mazali | This soup is delicious.
 spicy | aççiq (ziravorli) | I don't like spicy food.
 ` },
-{ id: "home", ico: "🏠", t: "Uy va jihozlar", en: "Home & furniture", words: `
+{ id: "home", ico: "home", t: "Uy va jihozlar", en: "Home & furniture", words: `
 house | uy (hovli) | They live in a big house.
 flat / apartment | kvartira | a two-room flat
 room | xona | How many rooms are there?
@@ -162,7 +162,7 @@ stairs | zinapoya | Go up the stairs.
 neighbour | qöşni | Our neighbours are friendly.
 rent | ijara (haqi) | The rent is too high.
 ` },
-{ id: "clothes", ico: "👕", t: "Kiyim-keçak", en: "Clothes", words: `
+{ id: "clothes", ico: "shirt", t: "Kiyim-keçak", en: "Clothes", words: `
 shirt | köylak (erkaklar) | a white shirt
 T-shirt | futbolka | a cotton T-shirt
 trousers | şim | black trousers
@@ -184,7 +184,7 @@ fit | ölçamiga mos kelmoq | These jeans don't fit.
 wear | kiymoq (kiyib yurmoq) | She always wears black.
 comfortable | qulay | comfortable shoes
 ` },
-{ id: "jobs", ico: "💼", t: "Kasblar va iş", en: "Jobs & work", words: `
+{ id: "jobs", ico: "briefcase", t: "Kasblar va iş", en: "Jobs & work", words: `
 job | iş | I love my job.
 work | işlamoq; iş | I work from home.
 teacher | öqituvçi | She is an English teacher.
@@ -208,7 +208,7 @@ retire | nafaqaga çiqmoq | My father retired last year.
 unemployed | işsiz | He is unemployed.
 deadline | topşiriş muddati | The deadline is Friday.
 ` },
-{ id: "routine", ico: "⏰", t: "Kundalik harakatlar", en: "Daily routine", words: `
+{ id: "routine", ico: "clock", t: "Kundalik harakatlar", en: "Daily routine", words: `
 wake up | uyğonmoq | I wake up at six.
 get up | örnidan turmoq | I get up at half past six.
 have a shower | duş qabul qilmoq | I have a shower every morning.
@@ -229,7 +229,7 @@ fall asleep | uxlab qolmoq | I fell asleep on the sofa.
 busy | band | I'm very busy today.
 free time | böş vaqt | What do you do in your free time?
 ` },
-{ id: "city", ico: "🏙️", t: "Şahar va joylar", en: "City & places", words: `
+{ id: "city", ico: "city", t: "Şahar va joylar", en: "City & places", words: `
 street | köça | Our street is quiet.
 square | maydon | the main square
 bank | bank | The bank opens at nine.
@@ -252,7 +252,7 @@ turn right | önga burilmoq | Turn right after the park.
 near | yaqin | It's near here.
 far | uzoq | Is it far from here?
 ` },
-{ id: "travel", ico: "✈️", t: "Transport va sayohat", en: "Transport & travel", words: `
+{ id: "travel", ico: "plane", t: "Transport va sayohat", en: "Transport & travel", words: `
 car | maşina | I go by car.
 bus | avtobus | Take bus number 51.
 train | poyezd | The train leaves at nine.
@@ -276,7 +276,7 @@ delay | keçikiş | a two-hour delay
 abroad | çet elda | Have you ever been abroad?
 tourist | sayyoh | Samarkand is full of tourists.
 ` },
-{ id: "shopping", ico: "🛒", t: "Xarid va pul", en: "Shopping & money", words: `
+{ id: "shopping", ico: "cart", t: "Xarid va pul", en: "Shopping & money", words: `
 shop | dökon | The shop is closed.
 buy | sotib olmoq | I want to buy a gift.
 sell | sotmoq | They sell fresh bread.
@@ -298,7 +298,7 @@ save | tejamoq | I'm saving for a car.
 bag | sumka, paket | Do you need a bag?
 queue | navbat | There's a long queue.
 ` },
-{ id: "health", ico: "🩺", t: "Salomatlik", en: "Health", words: `
+{ id: "health", ico: "steth", t: "Salomatlik", en: "Health", words: `
 ill / sick | kasal | I feel sick.
 pain | oğriq | I have a pain in my back.
 headache | boş oğriği | I've got a headache.
@@ -319,7 +319,7 @@ dentist | tiş şifokori | I'm going to the dentist.
 tired | çarçagan | I'm so tired.
 better | yaxşiroq (soğayib) | I feel better today.
 ` },
-{ id: "weather", ico: "🌤️", t: "Ob-havo va tabiat", en: "Weather & nature", words: `
+{ id: "weather", ico: "cloud", t: "Ob-havo va tabiat", en: "Weather & nature", words: `
 weather | ob-havo | What's the weather like?
 sunny | quyoşli | a sunny day
 cloudy | bulutli | It's cloudy today.
@@ -341,7 +341,7 @@ tree | daraxt | an old tree
 flower | gul | She loves flowers.
 sea | dengiz | I want to swim in the sea.
 ` },
-{ id: "feelings", ico: "😊", t: "Hissiyot va xarakter", en: "Feelings & character", words: `
+{ id: "feelings", ico: "smile", t: "Hissiyot va xarakter", en: "Feelings & character", words: `
 happy | xursand | I'm happy to see you.
 sad | xafa, ğamgin | Why are you sad?
 angry | jahli çiqqan | Don't be angry.
@@ -363,7 +363,7 @@ clever / smart | aqlli | a clever girl
 polite | odobli | Be polite.
 patient | sabrli | Be patient.
 ` },
-{ id: "verbs", ico: "⚡", t: "Eng kerakli fe'llar", en: "Common verbs", words: `
+{ id: "verbs", ico: "bolt", t: "Eng kerakli fe'llar", en: "Common verbs", words: `
 be | bölmoq | I want to be a doctor.
 have | ega bölmoq | I have a question.
 do | qilmoq | What do you do?
@@ -394,7 +394,7 @@ wait | kutmoq | Wait for me.
 open | oçmoq | Open your book.
 close | yopmoq | Close the door.
 ` },
-{ id: "adjectives", ico: "⚖️", t: "Sifatlar: qarama-qarşi juftlar", en: "Adjectives: opposites", words: `
+{ id: "adjectives", ico: "scale", t: "Sifatlar: qarama-qarşi juftlar", en: "Adjectives: opposites", words: `
 big | katta | a big house
 small | kiçik | a small room
 long | uzun | a long road
@@ -420,7 +420,7 @@ dangerous | xavfli | a dangerous road
 right | töğri | That's right.
 wrong | notöğri | the wrong answer
 ` },
-{ id: "education", ico: "🎓", t: "Ta'lim", en: "Education", words: `
+{ id: "education", ico: "cap", t: "Ta'lim", en: "Education", words: `
 school | maktab | My son goes to school.
 university | universitet | I studied at university.
 student | talaba, öquvçi | She is a student.
@@ -442,7 +442,7 @@ question | savol | Any questions?
 answer | javob | the correct answer
 improve | yaxşilamoq | I want to improve my English.
 ` },
-{ id: "tech", ico: "💻", t: "Texnologiya va internet", en: "Technology", words: `
+{ id: "tech", ico: "laptop", t: "Texnologiya va internet", en: "Technology", words: `
 computer | kompyuter | I work on a computer.
 laptop | noutbuk | a new laptop
 phone | telefon | My phone is dead.

@@ -1,0 +1,163 @@
+/* ==================== Jonli kod: 3D qadamli pleyer ==================== */
+.jonli {
+  --j-bg: var(--surface, var(--card-bg, var(--card))); --j-soft: var(--surface-2); --j-ink: var(--ink, var(--text-color, var(--text))); --j-mut: var(--muted, var(--text-muted));
+  --j-line: var(--line, var(--border-color, var(--border))); --j-br: var(--brand, var(--primary)); --j-mark: var(--brand-2, var(--accent)); --j-red: var(--redpen, #d42a3c); --j-ok: var(--ok, var(--success));
+  --j-grid: var(--grid, transparent); --face: #fff; --top: #dfe8f7; --side: #b9c8e4; --edge: #2346b0; --d: 9px;
+  margin: 28px 0; background: var(--j-bg); color: var(--j-ink); border: 1px solid var(--j-line); border-radius: 12px; overflow: hidden; font-family: inherit; contain: layout style;
+}
+[data-theme="dark"] .jonli { --face: #2a3f36; --top: #3c5a4d; --side: #14211b; --edge: #93b7ff; }
+.jonli *, .jonli *::before, .jonli *::after { box-sizing: border-box; }
+.j-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 12px; }
+.jonli .j-head h3 { margin: 0; font-size: 1.08rem; line-height: 1.25; }
+.j-n { color: var(--j-mut); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.j-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); border-top: 1px solid var(--j-line); }
+.jonli:not(.nocode) .j-body { height: 452px; }
+.jonli.nocode .j-body, .jonli.nomem .j-body { grid-template-columns: minmax(0, 1fr); }
+.jonli.nomem .j-stage { display: none; } .jonli.nomem .j-body { height: auto; } .jonli.nomem .j-code { max-height: 300px; height: auto; }
+.jonli.nocode .j-stage { flex: none; min-height: 220px; justify-content: center; }
+.j-code { background: var(--code-bg); color: var(--code-ink, var(--code-text)); height: 100%; overflow: auto; position: relative; color-scheme: dark; padding: 12px 0; scrollbar-width: thin; }
+.jonli .j-code ol { margin: 0; padding: 0; list-style: none; counter-reset: q; min-width: max-content; }
+.jonli .j-code li { margin: 0; padding: 1px 18px 1px 0; font: 500 13.5px/1.65 "JetBrains Mono", ui-monospace, Consolas, monospace; white-space: pre; counter-increment: q; font-variant-ligatures: none; border-left: 4px solid transparent; }
+.j-code li::before { content: counter(q); display: inline-block; width: 2.6em; margin-right: 1em; text-align: right; opacity: .42; }
+.j-code li.on { background: color-mix(in srgb, var(--j-mark) 20%, transparent); border-left-color: var(--j-mark); }
+.jt-kw { color: #c9a7ff; } .jt-str { color: #b5e48c; } .jt-num { color: #ffab76; } .jt-com { color: #8595b8; }
+
+.j-side { min-height: 0; display: flex; flex-direction: column; min-width: 0; }
+.j-stage {
+  flex: 1 1 0; min-height: 0; overflow: auto; padding: 18px 18px 22px; perspective: 900px; perspective-origin: 50% 0; scrollbar-width: thin;
+  display: flex; flex-direction: column; gap: 14px;
+  background: linear-gradient(var(--j-grid) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--j-grid) 1px, transparent 1px) 0 0 / 24px 24px, var(--j-bg);
+}
+/* Xotira taxtaçalari: çaqirilgan funksiya ustida turadi */
+.jfr { background: var(--j-bg); border: 1px solid var(--j-line); border-radius: 10px; padding: 10px 14px 16px; box-shadow: 0 1px 0 var(--j-line), 0 5px 0 -1px var(--j-soft), 0 6px 0 -1px var(--j-line); transform-origin: 50% 100%; }
+.jfr:not(.top):not(.db):not(.bare) { padding: 7px 14px 10px; }
+.jfr:not(.top):not(.bare) .jfr-n { margin-bottom: 3px; }
+.jfr:not(.top):not(.db):not(.bare) .jv { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .jfr:not(.top):not(.db):not(.bare) .jv-n { margin-bottom: 0; }
+.jfr.top:not(:first-child) { border-color: var(--j-br); }
+.jfr.bare { border: 0; background: none; box-shadow: none; padding: 0; opacity: 1; }
+.jfr-n { font: 600 .84rem/1.3 "JetBrains Mono", monospace; color: var(--j-mut); margin-bottom: 8px; }
+.jfr.top .jfr-n { color: var(--j-br); }
+.jfr-v { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; }
+.jfr-v.none::before { content: "hali böş"; color: var(--j-mut); font-size: .88rem; }
+.jv { min-width: 0; max-width: 100%; }
+.jv-n { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; margin-bottom: 12px; font-size: .84rem; }
+.jv-n b { font: 700 .92rem "JetBrains Mono", monospace; }
+.jv-n span { color: var(--j-mut); font-size: .78rem; }
+.jv-n i { font-style: normal; font-size: .74rem; font-weight: 600; color: var(--h); border: 1.5px solid var(--h); border-radius: 4px; padding: 0 5px; }
+/* Kub: old, ust va yon yoqlari */
+.jq { position: relative; display: inline-block; margin: var(--d) var(--d) 0 0; transform-origin: 50% 50%; }
+.jq-f { position: relative; z-index: 1; min-width: 40px; max-width: 230px; padding: 7px 11px; background: var(--face); border: 1.5px solid var(--edge); font: 650 14px/1.3 "JetBrains Mono", monospace; text-align: center; color: var(--j-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jq::before, .jq::after { content: ""; position: absolute; border: 1.5px solid var(--edge); }
+.jq::before { left: 0; right: 0; bottom: 100%; height: var(--d); background: var(--top); transform: skewX(-45deg); transform-origin: 0 100%; border-bottom: 0; }
+.jq::after { left: 100%; top: 0; bottom: 0; width: var(--d); background: var(--side); transform: skewY(-45deg); transform-origin: 0 0; border-left: 0; }
+.jq.hot .jq-f, .pick > .jq .jq-f, .jq.pick .jq-f { background: var(--j-mark); color: #182440; }
+.good > .jq .jq-f { background: var(--j-ok); color: #fff; }
+[data-theme="dark"] .good > .jq .jq-f { color: #10201a; }
+.jv, .jd, .jd-rows, .jd-r { min-width: 0; max-width: 100%; }
+.jd-r > .jq { min-width: 0; flex: 0 1 auto; }
+.jl-row { display: flex; flex-wrap: wrap; row-gap: 6px; }
+.jc { display: flex; flex-direction: column; align-items: center; transition: opacity .25s; }
+.jl-row .jq { margin-right: 2px; }
+.jl-row .jc:last-child .jq { margin-right: var(--d); }
+.jc-i { font: 500 11px/1.5 "JetBrains Mono", monospace; color: var(--j-mut); }
+.jc-p { font: 700 12px/1.2 "JetBrains Mono", monospace; color: var(--j-red); min-height: 14px; }
+.jc-p:not(:empty)::before { content: "▲"; display: block; font-size: 8px; line-height: 1; text-align: center; }
+.jc.dim { opacity: .28; }
+.jl-more { color: var(--j-mut); font-size: .8rem; }
+.jd-rows { display: grid; gap: 3px; }
+.jd-r { display: flex; align-items: flex-end; gap: 10px; }
+.jd-r > span { font: 600 13px/1 "JetBrains Mono", monospace; color: var(--j-br); padding-bottom: 10px; min-width: 52px; }
+.jp { display: inline-flex; align-items: center; margin-top: 9px; border: 1.5px dashed var(--j-red); border-radius: 6px; font: 650 14px "JetBrains Mono", monospace; }
+.jp span { padding: 7px 10px; }
+.jp b { padding: 7px 10px; color: var(--j-red); }
+.jp b:not(:empty)::before { content: "→ "; }
+.jp.hot { background: color-mix(in srgb, var(--j-mark) 40%, transparent); }
+.jb { display: flex; flex-wrap: wrap; --d: 6px; }
+.jbit { text-align: center; }
+.jbit-l { font: 500 11px/1.2 "JetBrains Mono", monospace; color: var(--j-mut); min-height: 14px; }
+.jbit .jq { margin-right: 1px; } .jbit .jq-f { min-width: 32px; padding: 6px 4px; }
+.jbit.on .jq-f { background: var(--j-br); color: var(--j-bg); }
+.jbit.pick .jq-f { outline: 3px solid var(--j-mark); outline-offset: -3px; }
+.jm { display: inline-grid; } .jm .jq { margin-right: 2px; } .jm .jq-f { min-width: 46px; }
+.jf { display: flex; flex-wrap: wrap; gap: 16px 34px; transform-style: preserve-3d; }
+.jf-n { position: relative; display: flex; align-items: center; gap: 9px; padding: 11px 15px; min-height: 48px; background: var(--face); border: 1.5px solid var(--j-line); border-radius: 8px; box-shadow: 0 5px 0 var(--j-line); font-size: .94rem; font-weight: 550; transition: transform .25s, box-shadow .25s, background .25s; }
+.jf-n:not(:last-child)::after { content: "→"; position: absolute; left: 100%; width: 34px; text-align: center; color: var(--j-mut); }
+.jf-n i { width: 10px; height: 10px; flex: none; border-radius: 50%; border: 2px solid var(--j-mut); }
+.jf-n.was i { background: var(--j-ok); border-color: var(--j-ok); }
+.jf-n.on { background: var(--j-mark); color: #182440; border-color: var(--edge); box-shadow: 0 9px 0 var(--edge); transform: translateY(-4px); }
+.jf-n.on i { background: #182440; border-color: #182440; }
+.jg { display: flex; flex-wrap: wrap; gap: 6px 5px; }
+.jg .jq-f { font: 650 clamp(16px, 2.4vw, 21px)/1.25 inherit; font-family: inherit; padding: 10px 14px; max-width: none; }
+.jg .r-s .jq-f { background: #cfe0ff; color: #182440; } .jg .r-v .jq-f { background: var(--j-mark); color: #182440; } .jg .r-a .jq-f { background: #ffe27a; color: #182440; } .jg .r-n .jq-f { background: #ffc2c2; color: #182440; } .jg .r-q .jq-f { background: #c5f0d6; color: #182440; }
+.jt { position: relative; height: 62px; width: min(520px, 100%); margin-top: 4px; }
+.jt::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 3px; background: var(--j-ink); }
+.jt span { position: absolute; top: 34px; transform: translateX(-50%); font-size: .82rem; color: var(--j-mut); }
+.jt .now::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 3px; height: 26px; margin-bottom: -8px; background: var(--j-red); } .jt .now { color: var(--j-red); font-weight: 650; }
+.jt u { position: absolute; top: 12px; height: 15px; background: var(--j-mark); border: 1.5px solid var(--edge); transition: left .4s, width .4s; } .jt u[style*="width: 0%"] { display: none; }
+.jt i { position: absolute; top: 9px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; border: 2px solid var(--edge); background: radial-gradient(circle at 34% 28%, #fff 0 8%, transparent 50%), var(--j-mark); }
+.jw { width: min(340px, 100%); border: 1.5px solid var(--edge); background: var(--face); box-shadow: 7px 7px 0 var(--side); }
+.jw-t { display: flex; align-items: center; gap: 6px; padding: 5px 9px; background: var(--top); border-bottom: 1.5px solid var(--edge); font-size: .8rem; font-weight: 600; }
+.jw-t span { flex: 1; } .jw-t i { width: 9px; height: 9px; border: 1.5px solid var(--edge); }
+.jw-b { position: relative; height: 176px; overflow: hidden; }
+.jw-i { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 5px; font-size: .8rem; font-weight: 550; line-height: 1.15; border: 1.5px solid var(--j-line); background: var(--j-soft); transition: left .45s, top .45s, width .45s, height .45s, background .2s; }
+.jw-i.btn { background: var(--top); border-color: var(--edge); box-shadow: 0 3px 0 var(--side); padding: 2px 5px; border-radius: 3px; min-height: 0; color: inherit; }
+.jw-i.in { background: var(--j-bg); justify-content: flex-start; } .jw-i.txt { border-color: transparent; background: none; }
+.jw-i.on { background: var(--j-mark); color: #182440; border-color: var(--edge); }
+.jw-i.dlg { z-index: 2; background: var(--j-bg); border-color: var(--edge); box-shadow: 5px 5px 0 var(--side); }
+.jw-i.cell { border-style: dashed; background: none; color: var(--j-mut); }
+.jw-i.veil { background: color-mix(in srgb, var(--j-ink) 30%, transparent); border: 0; }
+.jtb { overflow-x: auto; }
+.jonli .jtb table { width: auto; margin: 0; border-collapse: collapse; font-size: .86rem; background: var(--j-bg); box-shadow: 5px 5px 0 var(--side); border: 1.5px solid var(--edge); }
+.jonli .jtb th, .jonli .jtb td { padding: 5px 10px; border: 1px solid var(--j-line); text-align: left; white-space: nowrap; }
+.jonli .jtb th { background: var(--top); color: var(--j-ink); font-weight: 650; }
+.jonli .jtb tr.hot td { background: color-mix(in srgb, var(--j-mark) 55%, transparent); }
+.j-out { border-top: 1px solid var(--j-line); background: var(--code-bg); color: var(--code-ink, var(--code-text)); padding: 8px 16px 10px; }
+.j-out span { font-size: .78rem; opacity: .65; }
+.j-out { color-scheme: dark; }
+.jonli .j-out pre { margin: 2px 0 0; padding: 0; background: none; border: 0; color: inherit; font: 500 13.5px/1.5 "JetBrains Mono", monospace; height: 82px; overflow: auto; white-space: pre-wrap; scrollbar-width: thin; }
+.jonli .j-note { margin: 0; padding: 14px 18px; min-height: 78px; border-top: 1px solid var(--j-line); font-size: 1.02rem; line-height: 1.5; border-left: 4px solid var(--j-mark); }
+.jonli .j-note.err { border-left-color: var(--j-red); }
+.jonli .j-note code { font: 600 .92em "JetBrains Mono", monospace; background: var(--j-soft); border: 1px solid var(--j-line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; color: inherit; }
+.j-ctl { display: flex; align-items: center; gap: 8px; padding: 12px 18px 18px; flex-wrap: wrap; }
+.jonli .j-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--j-line); background: var(--j-bg); color: var(--j-ink); font: 600 .95rem inherit; font-family: inherit; cursor: pointer; box-shadow: 0 4px 0 var(--j-line); transition: transform .08s, box-shadow .08s; }
+.jonli .j-ctl button:hover:not(:disabled) { border-color: var(--j-br); }
+.jonli .j-ctl button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--j-line); }
+.jonli .j-ctl button:focus-visible, .j-ctl input:focus-visible, .j-code:focus-visible { outline: 3px solid var(--j-br); outline-offset: 2px; }
+.jonli .j-ctl button:disabled { opacity: .45; cursor: default; }
+.jonli .j-ctl .j-play { min-width: 108px; }
+.jonli .j-ctl .j-next { background: var(--j-br); color: var(--j-bg); border-color: var(--j-br); box-shadow: 0 4px 0 color-mix(in srgb, var(--j-br) 60%, #000); padding: 0 14px 0 18px; }
+.j-ctl input { flex: 1 1 140px; min-width: 100px; height: 28px; margin: 0 0 0 6px; appearance: none; background: none; cursor: pointer; --p: 0%; }
+.j-ctl input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--j-br) var(--p), var(--j-line) var(--p)); }
+.j-ctl input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--j-line); }
+.j-ctl input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--j-br); }
+.j-ctl input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 5px; background: var(--j-mark); border: 2px solid var(--j-ink); }
+@media (max-width: 780px) {
+  .j-body, .jonli:not(.nocode) .j-body { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .j-code, .jonli.nomem .j-code { height: 214px; max-height: none; }
+  .j-stage { flex: none; height: 264px; padding: 14px; } .jonli.nocode .j-stage { height: auto; }
+  .jonli .j-out pre { height: 62px; }
+  .jfr-n, .jf { min-width: 0; }
+  .jf { flex-direction: column; gap: 24px; align-items: stretch; }
+  .jf-n:not(:last-child)::after { content: "↓"; left: 50%; top: 100%; width: auto; padding-top: 4px; }
+  .j-ctl input { order: 9; flex-basis: 100%; margin: 4px 0 0; }
+  .jonli .j-ctl .j-play { min-width: 0; flex: 1; } .jonli .j-ctl .j-next { flex: 1.2; }
+}
+@media (prefers-reduced-motion: reduce) { .jonli * { transition: none !important; } }
+
+.j-g, .j-v { flex: 1 1 100%; } .j-g .jv-n, .j-v .jv-n { display: none; }
+.j-g .jq { margin-right: 6px; }
+
+/* ==================== 3D ikonka kubigi ==================== */
+.ik { flex: none; display: block; }
+.ik3 {
+  --d: 7px; --ik-face: var(--brand-2, var(--accent)); --ik-ink: #182440;
+  position: relative; flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: var(--d) var(--d) 0 0;
+  background: var(--ik-face); color: var(--ik-ink); border: 1.5px solid var(--ik-ink); transition: transform .18s ease-out;
+}
+.ik3::before, .ik3::after { content: ""; position: absolute; border: 1.5px solid var(--ik-ink); }
+.ik3::before { left: -1.5px; right: -1.5px; bottom: 100%; height: var(--d); background: color-mix(in srgb, var(--ik-face) 55%, #fff); transform: skewX(-45deg); transform-origin: 0 100%; border-bottom: 0; }
+.ik3::after { left: 100%; top: -1.5px; bottom: -1.5px; width: var(--d); background: color-mix(in srgb, var(--ik-face) 68%, #182440); transform: skewY(-45deg); transform-origin: 0 0; border-left: 0; }
+[data-theme="dark"] .ik3 { --ik-ink: #0f1813; }
+a:hover > .ik3, a:hover .ik3, button:hover .ik3 { transform: translate(-2px, -4px); }
+@media (prefers-reduced-motion: reduce) { .ik3 { transition: none; } }
+.jonli.nocode .j-stage { overflow-x: clip; }

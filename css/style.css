@@ -112,7 +112,6 @@ button { cursor: pointer; }
 .site-header {
     position: sticky; top: 0; z-index: 50;
     background: var(--header-bg); border-bottom: 1px solid var(--border);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .header-inner {
     max-width: 1240px; margin: 0 auto; padding: 10px 20px;
@@ -687,3 +686,21 @@ a.card:hover { box-shadow: var(--shadow-md); }
 .btn { border-radius: 10px; font-weight: 650; }
 .btn-primary { box-shadow: 0 2px 0 var(--primary-hover); }
 .btn-primary:active { box-shadow: none; transform: translateY(2px); }
+
+/* =====================================================================
+   3D KÖRINIŞ — sirtlar qalin, tugmalar bosiladi. Blur yöq.
+   ===================================================================== */
+.site-header, .topbar, header { background: var(--bg) !important; }
+a.card, .lesson-item, .lesson-nav .btn, .flashcard { box-shadow: 0 5px 0 var(--border); transition: transform .1s, box-shadow .1s, border-color .15s; }
+a.card:hover, .lesson-item:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--accent); }
+a.card:active, .lesson-item:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent); }
+.btn { box-shadow: 0 4px 0 var(--border); transition: transform .08s, box-shadow .08s; }
+.btn-primary { box-shadow: 0 4px 0 var(--primary-hover); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+.topic-card .ik3 { margin-bottom: 12px; }
+.page-head > .ik3 { width: 58px; height: 58px; --d: 10px; margin-bottom: 12px; }
+.prog-row .ik { display: inline-block; vertical-align: -4px; }
+.jonli.nocode .j-stage { min-height: 200px; }
+.main-nav a { display: inline-flex; align-items: center; gap: 7px; }
+.lesson-layout > * { min-width: 0; }
+@media (max-width: 900px) { .lesson-layout { grid-template-columns: minmax(0, 1fr); } }
