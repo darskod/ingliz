@@ -46,11 +46,14 @@
 
     /* ---------------- Saqlaş (localStorage) ---------------- */
     var KEY = 'ingliz-tili:v1';
-    var DEFAULTS = { lessons: {}, srs: {}, days: {}, newCards: {}, settings: { theme: null, accent: 'en-US', rate: 0.9, newPerDay: 10, dir: 'en-uz' } };
+    var DEFAULTS = { lessons: {}, srs: {}, days: {}, newCards: {}, goal: {}, diag: {}, exam: {}, settings: { theme: null, accent: 'en-US', rate: 0.9, newPerDay: 10, dir: 'en-uz' } };
     var S;
     function load() {
         try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { S = {}; }
         Object.keys(DEFAULTS).forEach(function (k) { if (S[k] == null || typeof S[k] !== 'object') S[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
+        ['parts', 'mocks', 'write', 'speak'].forEach(function (k) { if (!S.exam[k]) S.exam[k] = {}; });
+        // B2 maqsadi uçun kuniga 20 ta yangi söz (keyin sozlamadan özgartirsa böladi)
+        if (!S.goal.set) { S.goal.set = 1; if (!S.settings.newPerDay || S.settings.newPerDay === 10) S.settings.newPerDay = 20; }
         Object.keys(DEFAULTS.settings).forEach(function (k) { if (S.settings[k] === undefined) S.settings[k] = DEFAULTS.settings[k]; });
     }
     function save() {
@@ -123,7 +126,8 @@
     var LEVELS = {
         A1: { name: 'Boşlanğiç', en: 'Beginner', desc: "\"To be\", hozirgi oddiy zamon, artikllar, köplik, predloglar — eng kerakli poydevor." },
         A2: { name: 'Elementar', en: 'Elementary', desc: "Ötgan va kelasi zamon, davomli zamon, taqqoslaş, modal fe'llar." },
-        B1: { name: 'Örta', en: 'Intermediate', desc: "Present perfect, şart gaplar, majhul nisbat, nisbiy gaplar, gerund va infinitive." }
+        B1: { name: 'Örta', en: 'Intermediate', desc: "Present perfect, şart gaplar, majhul nisbat, nisbiy gaplar, gerund va infinitive." },
+        B2: { name: 'Yuqori örta', en: 'Upper-intermediate', desc: "Past perfect, uçinçi şart, taxmin, boğlovçilar va rasmiy uslub — imtihonda 51 ball uçun." }
     };
     var LESSONS = (window.LESSONS || []).map(function (l, i) { l.n = i + 1; return l; });
     var LESSON_BY_ID = {}; LESSONS.forEach(function (l) { LESSON_BY_ID[l.id] = l; });
@@ -348,7 +352,7 @@
         return { parts: parts, q: q, anchor: anchor };
     }
     function route() {
-        if (synth) try { synth.cancel(); } catch (e) { }
+        IMT.clean();
         var r = parseHash();
         var p = r.parts;
         var view = p[0] || '';
@@ -359,6 +363,7 @@
         $('#mainNav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
         var title = 'Ingliz tili';
         if (view === '') title = viewHome();
+        else if (view === 'imtihon' || view === 'daraja-testi') title = IMT.route(p);
         else if (view === 'darslar') title = viewPath();
         else if (view === 'dars') title = viewLesson(p[1]);
         else if (view === 'lugat' && p[1]) title = viewTopic(p[1], r.q.tab);
@@ -370,7 +375,7 @@
         else if (view === 'natijalar') title = viewProgress();
         else if (view === 'qidiruv') title = viewSearch(r.q.q || '');
         else title = viewNotFound();
-        document.title = (title ? title + ' · ' : '') + 'Ingliz tili A1–B1';
+        document.title = (title ? title + ' · ' : '') + 'Ingliz tili A1–B2';
         if (r.anchor) {
             var t = document.getElementById(r.anchor);
             if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
@@ -392,7 +397,7 @@
     function viewHome() {
         var st = lessonStats(), nx = nextLesson();
         var due = dueCount();
-        var html = '<section class="hero"><div>' +
+        var html = IMT.panel() + '<section class="hero"><div>' +
             '<h1>Ingliz tilini har kuni bir qadamdan</h1>' +
             '<p>Grammatika darslari özbekça izohlar bilan, mavzuli luğat va kartalar, talaffuz maşqlari hamda kundalik iboralar. Har bir darsda tanlaş, töldiriş, gap tuziş va tinglaş maşqlari bor.</p>' +
             '<div class="btn-row">' +
@@ -407,7 +412,7 @@
             '</div></section>';
 
         html += '<div class="section-title"><h2>Darajalar</h2><a href="#/darslar">Barça darslar</a></div><div class="grid grid-3">';
-        ['A1', 'A2', 'B1'].forEach(function (lv) {
+        ['A1', 'A2', 'B1', 'B2'].forEach(function (lv) {
             var s = lessonStats(lv);
             html += '<a class="card level-card" href="#/darslar#' + lv + '"><span class="level-tag lv-' + lv + '">' + lv + '</span>' +
                 '<h3>' + LEVELS[lv].name + ' <span class="muted small">· ' + LEVELS[lv].en + '</span></h3><p>' + esc(LEVELS[lv].desc) + '</p>' +
@@ -438,7 +443,7 @@
     }
     function viewPath() {
         var html = '<div class="page-head"><span class="eyebrow">Grammatika</span><h1>Darslar</h1><p>Darslar ketma-ket tuzilgan: har biri oldingisiga tayanadi. Dars maşqlarida 70% va undan yuqori natija olsangiz, dars tugallangan hisoblanadi.</p></div>';
-        ['A1', 'A2', 'B1'].forEach(function (lv) {
+        ['A1', 'A2', 'B1', 'B2'].forEach(function (lv) {
             var s = lessonStats(lv);
             html += '<section class="path-level" id="' + lv + '"><div class="path-level-head"><span class="level-tag lv-' + lv + '">' + lv + '</span><h2>' + LEVELS[lv].name + '</h2><span class="muted small">' + s.done + ' / ' + s.total + ' tugallangan</span></div>' +
                 '<div class="lesson-list">' + LESSONS.filter(function (l) { return l.lv === lv; }).map(lessonItem).join('') + '</div></section>';
@@ -453,7 +458,7 @@
         var idx = LESSONS.indexOf(l), prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
         var r = S.lessons[l.id];
         var side = '<details class="lesson-side" id="lessonSide"' + (window.innerWidth > 900 ? ' open' : '') + '><summary>Darslar röyxati (' + lessonStats().done + '/' + LESSONS.length + ')</summary>';
-        ['A1', 'A2', 'B1'].forEach(function (lv) {
+        ['A1', 'A2', 'B1', 'B2'].forEach(function (lv) {
             side += '<div class="side-group">' + lv + ' · ' + LEVELS[lv].name + '</div>';
             LESSONS.filter(function (x) { return x.lv === lv; }).forEach(function (x) {
                 var d = S.lessons[x.id] && S.lessons[x.id].done;
@@ -730,7 +735,7 @@
             cells += '<i class="' + (n >= 40 ? 'l3' : n >= 15 ? 'l2' : n > 0 ? 'l1' : '') + '" title="' + dayKey(d) + ': ' + n + '"></i>';
         }
         html += '<div class="grid grid-2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">Oxirgi 28 kun</h3><p class="muted small" style="margin:0">Har bir katak — bir kun. Qança töq bölsa, şunça köp maşq bajarilgan.</p><div class="heat">' + cells + '</div></div>';
-        html += '<div class="card"><h3 style="margin-top:0">Darajalar böyiça</h3>' + ['A1', 'A2', 'B1'].map(function (lv) {
+        html += '<div class="card"><h3 style="margin-top:0">Darajalar böyiça</h3>' + ['A1', 'A2', 'B1', 'B2'].map(function (lv) {
             var s = lessonStats(lv);
             return '<div style="margin-bottom:12px"><div class="bar-label" style="margin:0 0 4px"><span><span class="level-tag lv-' + lv + '" style="height:20px;min-width:30px;font-size:.72rem">' + lv + '</span> ' + LEVELS[lv].name + '</span><span>' + s.done + ' / ' + s.total + '</span></div><div class="bar"><i style="width:' + pct(s.done, s.total) + '%"></i></div></div>';
         }).join('') + '</div></div>';
@@ -855,5 +860,10 @@
         window.addEventListener('hashchange', function () { document.onkeydown = null; route(); });
         route();
     }
+    // Imtihon bölimi (imtihon.js) uçun
+    window.APP = {
+        S: function () { return S; }, save: save, esc: esc, toast: toast, dayKey: dayKey, logActivity: logActivity, app: app, LESSONS: LESSONS,
+        dueCount: function () { return dueCount(); }, newLeftToday: newLeftToday, sayBtn: sayBtn, pickVoice: pickVoice, voices: function () { loadVoices(); return voices; }, route: route, notFound: viewNotFound
+    };
     init();
 })();
