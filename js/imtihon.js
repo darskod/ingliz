@@ -133,8 +133,8 @@
         return h;
     }
 
-    /* ---------- Ovoz: gapma-gap öqiydi, suhbatda ikki xil ovoz ---------- */
-    function stopAudio() { if (window.OVZ) OVZ.stop(); if (player) { player.dead = true; player = null; } try { speechSynthesis.cancel(); } catch (e) { } }
+    /* ---------- Ovoz: tayyor fayl (ovoz/l/*.mp3); yuklanmasa brauzer ovozi gapma-gap öqiydi ---------- */
+    function stopAudio() { if (window.OVZ) OVZ.stop(); if (player) { player.dead = true; if (player.au) player.au.pause(); player = null; } try { speechSynthesis.cancel(); } catch (e) { } }
     function voicePair() {
         var v = A().voices().filter(function (x) { return /^en/i.test(x.lang); });
         var W = /female|zira|jenny|aria|samantha|susan|hazel|sonia|libby|michelle|ana\b/i, M = /\bmale|david|mark|guy|george|ryan|daniel|james|alex|christopher|eric/i;
@@ -142,8 +142,21 @@
         var w = nice(v.filter(function (x) { return W.test(x.name); })) || A().pickVoice(), m = nice(v.filter(function (x) { return M.test(x.name) && !W.test(x.name); }));
         return { W: w, M: m || w, low: !m || m === w };
     }
-    function speak(text, onEnd) {
+    function speak(text, onEnd, f) {
         stopAudio();
+        var V = f && window.OVOZ_L && OVOZ_L[f];
+        if (V) {
+            var au = new Audio('ovoz/l/' + f + '.mp3?v=' + V[0]), pl = player = { dead: false, au: au };
+            var bad = function (e) {
+                if (pl.dead) return; pl.dead = true; player = null;
+                if (e && e.name === 'NotAllowedError') return onEnd && onEnd(false);
+                speak(text, onEnd);
+            };
+            au.onended = function () { if (pl.dead) return; pl.dead = true; player = null; if (onEnd) onEnd(true); };
+            au.onerror = function () { bad(); };
+            au.play().catch(bad);
+            return pl;
+        }
         if (!window.speechSynthesis) { A().toast('Bu brauzer ovozli öqişni qöllamaydi'); return null; }
         var P = voicePair(), q = [];
         text.split('\n').forEach(function (line) {
@@ -166,8 +179,8 @@
         })();
         return me;
     }
-    function audioBox(id, text, label) {
-        return '<div class="aud" data-aud="' + id + '" data-text="' + esc(text) + '"><button type="button" class="btn btn-sm btn-primary" data-imt="play">Tinglaş' + (label ? ': ' + label : '') + '</button><span class="muted small" data-n></span></div>';
+    function audioBox(id, text, label, f) {
+        return '<div class="aud" data-aud="' + id + '" data-f="' + (f || id) + '" data-text="' + esc(text) + '"><button type="button" class="btn btn-sm btn-primary" data-imt="play">Tinglaş' + (label ? ': ' + label : '') + '</button><span class="muted small" data-n></span></div>';
     }
 
     /* ---------- Savollarni çiziş ---------- */
@@ -191,14 +204,14 @@
         function mc(q, seed) { var o = q[1].split('|'); return radio(q[0], o[0], mix(o, seed || q[0])); }
         var title = d.title ? '<h3>' + esc(d.title) + '</h3>' : '';
         if (k === 'L1') h = d.map(function (q) { var o = q[1].split('|'); return radio(q[0], o[0], mix(o, q[0]), true); }).join('');
-        else if (k === 'L2' || k === 'L6') h = title + audioBox(k, d.audio) + '<div class="notes">' + d.q.map(function (q) { return gap(q[0], q[1]); }).join('') + '</div>';
+        else if (k === 'L2' || k === 'L6') h = title + audioBox(k, d.audio, '', set + '-' + k) + '<div class="notes">' + d.q.map(function (q) { return gap(q[0], q[1]); }).join('') + '</div>';
         else if (k === 'L3') {
             var o3 = mix(d.ans.concat(d.extra), 'x' + set);
-            h = title + d.speakers.map(function (t, i) { return audioBox(k + i, t, (i + 1) + '-sözlovçi') + match('Speaker ' + (i + 1), d.ans[i], o3); }).join('');
+            h = title + d.speakers.map(function (t, i) { return audioBox(k + i, t, (i + 1) + '-sözlovçi', set + '-' + k + i) + match('Speaker ' + (i + 1), d.ans[i], o3); }).join('');
         } else if (k === 'L4') {
             var o4 = mix(d.items.map(function (x) { return x[1]; }).concat(d.extra), 'x' + set);
-            h = title + audioBox(k, d.audio) + d.items.map(function (x) { return match(esc(x[0]), x[1], o4); }).join('');
-        } else if (k === 'L5') h = d.map(function (c, i) { return audioBox(k + i, c.audio, (i + 1) + '-suhbat') + c.q.map(function (q) { return mc(q); }).join(''); }).join('');
+            h = title + audioBox(k, d.audio, '', set + '-' + k) + d.items.map(function (x) { return match(esc(x[0]), x[1], o4); }).join('');
+        } else if (k === 'L5') h = d.map(function (c, i) { return audioBox(k + i, c.audio, (i + 1) + '-suhbat', set + '-' + k + i) + c.q.map(function (q) { return mc(q); }).join(''); }).join('');
         else if (k === 'R1') {
             h = title + '<div class="xtext inline">' + d.text.split('\n\n').map(function (p) {
                 return '<p>' + esc(p).replace(/\((\d)\)___/g, function (_, n) {
@@ -495,7 +508,7 @@
             b.dataset.t = b.dataset.t || b.textContent;
             if (run) { run.plays[a.dataset.aud] = (run.plays[a.dataset.aud] || 0) + 1; A().save(); } else a.dataset.done = +(a.dataset.done || 0) + 1;
             a.classList.add('playing'); if (!run) b.textContent = 'Töxtatiş';
-            var p = speak(a.dataset.text, function (ok) { a.classList.remove('playing'); b.textContent = b.dataset.t; if (!ok && run) { run.plays[a.dataset.aud]--; A().save(); } showPlays(a, run); if (!ok) A().toast('Ovozni ijro etib bölmadi. Boşqa brauzerda sinab köring'); });
+            var p = speak(a.dataset.text, function (ok) { a.classList.remove('playing'); b.textContent = b.dataset.t; if (!ok && run) { run.plays[a.dataset.aud]--; A().save(); } showPlays(a, run); if (!ok) A().toast('Ovozni ijro etib bölmadi. Boşqa brauzerda sinab köring'); }, a.dataset.f);
             showPlays(a, run); if (run && p) b.disabled = true; if (!p) { a.classList.remove('playing'); b.textContent = b.dataset.t; }
         }
     });
@@ -505,12 +518,12 @@
         clean: clean, panel: panel, tasks: todayTasks, left: daysLeft,
         route: function (p) {
             var tb = p[1] === 'qism' ? (p[2] || 'L')[0] : { yozma: 'W', gapirish: 'S', sinov: 'M' }[p[1]]; if (tb) st().exam.tab = tb;   // qaytganda şu tab oçiladi
-            if (p[0] === 'daraja-testi') { need(TASKS, viewDiag); return 'Daraja testi'; }
-            if (p[1] === 'qism') { need(TASKS.concat('imtihon-1'), function () { viewPart(p[2]); }); return PARTS[p[2]] ? PARTS[p[2]][0] : 'Imtihon'; }
+            if (p[0] === 'daraja-testi') { need(TASKS.concat('ovoz-l'), viewDiag); return 'Daraja testi'; }
+            if (p[1] === 'qism') { need(TASKS.concat('imtihon-1', 'ovoz-l'), function () { viewPart(p[2]); }); return PARTS[p[2]] ? PARTS[p[2]][0] : 'Imtihon'; }
             if (p[1] === 'sinov') {
                 var n = SETS.indexOf(+p[2]) < 0 ? 2 : +p[2], k = p[3], E = st().exam, m = E.mocks[n] || {};
                 if (k === 'W') { need(TASKS, function () { viewWriteMock(n); }); return 'Writing sinovi'; }
-                need(['imtihon-' + n], function () {
+                need(['imtihon-' + n, 'ovoz-l'], function () {
                     if (k === 'natija') return viewResult(n);
                     if (E.run && E.run.set === n && (E.run.mode || 'F') === (k || 'F')) return viewMock(n, k);
                     if (k ? m[k] != null : m.L != null && m.R != null) return viewResult(n);
