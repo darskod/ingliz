@@ -245,28 +245,53 @@
     /* ---------- Sahifalar ---------- */
     function head(eyebrow, h1, p) { return '<div class="page-head"><a href="#/imtihon" class="small">Imtihon bölimi</a><h1>' + h1 + '</h1>' + (p ? '<p>' + p + '</p>' : '') + '</div>'; }
 
+    /* Bölim tablari: items = [[kalit, yozuv, izoh, html]]. Strelkalar bilan ham yuriladi */
+    function tabs(items, on, label) {
+        if (!items.some(function (x) { return x[0] === on; })) on = items[0][0];
+        return '<div class="xtabs"><div class="xtab-list" role="tablist" aria-label="' + label + '">' + items.map(function (x) {
+            var a = x[0] === on; return '<button type="button" role="tab" id="xt-' + x[0] + '" aria-controls="xp-' + x[0] + '" aria-selected="' + a + '" tabindex="' + (a ? 0 : -1) + '" data-xt="' + x[0] + '"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>';
+        }).join('') + '</div>' + items.map(function (x) { return '<section class="card xpanel" role="tabpanel" id="xp-' + x[0] + '" aria-labelledby="xt-' + x[0] + '"' + (x[0] === on ? '' : ' hidden') + '>' + x[3] + '</section>'; }).join('') + '</div>';
+    }
+    function pickTab(b, focus) {
+        var box = b.closest('.xtabs'), k = b.dataset.xt;
+        box.querySelectorAll('[data-xt]').forEach(function (t) { var a = t === b; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; document.getElementById('xp-' + t.dataset.xt).hidden = !a; });
+        var tl = b.parentNode; tl.scrollLeft = b.offsetLeft - (tl.clientWidth - b.offsetWidth) / 2;
+        if (focus) b.focus();
+        if (box.parentNode.dataset.hub !== undefined) { st().exam.tab = k; A().save(); } else if (window.OVZ) OVZ.tab(k);
+    }
+    document.addEventListener('keydown', function (e) {
+        var b = e.target.closest && e.target.closest('[data-xt]'), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !d) return;
+        var L = [].slice.call(b.parentNode.children); e.preventDefault(); pickTab(L[(L.indexOf(b) + d + L.length) % L.length], true);
+    });
+    function nextStep() {
+        var T = todayTasks(), t = T.filter(function (x) { return !x.ok; })[0];
+        return '<section class="xnext">' + (t ? '<div><span>Keyingi qadam</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></div><a class="btn btn-primary" href="' + t.h + '">Boşlaş</a>' : '<div><span>Bugungi reja bajarildi</span><b>' + (T.length ? 'Ertaga davom etamiz' : 'Xohlagan bölimni tanlang') + '</b></div>') + '</section>';
+    }
+
     function viewHub() {
         var s = st(), E = s.exam, app = A().app;
         function row(k) {
             var r = E.parts['1-' + k], n = PARTS[k][1];
             return '<a class="xrow" href="#/imtihon/qism/' + k + '"><b>' + k[1] + '-qism</b><span>' + PARTS[k][0] + '</span><em class="' + (r && r.best / n >= .7 ? 'ok' : '') + '">' + (r ? r.best + ' / ' + n : n + ' savol') + '</em></a>';
         }
-        var h = '<div class="page-head"><h1>CEFR imtihoni</h1><p>Maqsad: fevralda B2, ya\'ni ' + NEED + ' ball va undan yuqori. Imtihonda tört bölim bor, har biri 75 ballgaça. Umumiy ball ularning örtaçasi, şuning uçun birorta bölimni taşlab bölmaydi.</p></div>' +
-            '<div class="xcols"><section class="card"><h2>Listening</h2><p class="muted small">6 qism, 35 savol, 45 daqiqa. Imtihonda har bir matn ikki marta eşittiriladi.</p>' + KEYS.slice(0, 6).map(row).join('') + '</section>' +
-            '<section class="card"><h2>Reading</h2><p class="muted small">5 qism, 35 savol, 60 daqiqa.</p>' + KEYS.slice(6).map(row).join('') + '</section>' +
-            '<section class="card"><h2>Writing</h2><p class="muted small">Döstga xat (50 söz), rasmiy xat (120–150 söz), maqola yoki post (180–200 söz). Jami 60 daqiqa.</p>' + EXAM_TASKS.writing.filter(function (w) { return !w.mock; }).map(function (w, i) { var r = E.write[i]; return '<a class="xrow" href="#/imtihon/yozma/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="' + (r ? 'ok' : '') + '">' + (r ? r.w + ' söz' : '') + '</em></a>'; }).join('') + '</section>' +
-            '<section class="card"><h2>Speaking</h2><p class="muted small">Tört qism. Har bir savolga tayyor javob bor, uni tinglab, gapma-gap takrorlaysiz.</p>' + EXAM_SPEAK.map(function (w, i) { var r = E.speak[i]; return '<a class="xrow" href="#/imtihon/gapirish/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="ok">' + (r ? human(A().dayKey(new Date(r.at))) : '') + '</em></a>'; }).join('') + '</section></div>' +
-            '<p class="muted small src">Writing va Speaking savollari, Reading 1-qism va Listening 2-qism mavzulari oçiq Telegram kanallarida (<a href="https://t.me/s/MultiLevelRecord" target="_blank" rel="noopener">MultiLevelRecord</a>, <a href="https://t.me/s/multilevelB2C1" target="_blank" rel="noopener">multilevelB2C1</a>) xabar qilingan va mavzusi köp takrorlangan savollardan olingan, 2024-oktyabr – 2026-dekabr. Agentlik rasmiy röyxat e\'lon qilmaydi, şuning uçun aynan şu savollar tuşişi kafolatlanmaydi.</p>' +
-            '<section class="card" style="margin-top:18px"><h2>Sinov imtihoni</h2><p class="muted">Uçta variant bor. Har birini bölimlab yoki uçta yozma bölimni birga topşiriş mumkin. Speaking imtihonda ham alohida ötadi. Yangi variantni oxirgi ikki haftaga saqlang.</p><div class="xmocks">' + SETS.map(function (n) {
+        var src = '<p class="muted small src">Mavzular oçiq Telegram kanallarida (<a href="https://t.me/s/MultiLevelRecord" target="_blank" rel="noopener">MultiLevelRecord</a>, <a href="https://t.me/s/multilevelB2C1" target="_blank" rel="noopener">multilevelB2C1</a>) xabar qilingan savollardan olingan, 2024-oktyabr – 2026-dekabr. Bu rasmiy röyxat emas, aynan şu savollar tuşişi kafolatlanmaydi.</p>';
+        var cnt = function (L) { return L.filter(function (k) { return E.parts['1-' + k]; }).length; }, wn = EXAM_TASKS.writing.filter(function (w, i) { return !w.mock && E.write[i]; }).length, sn = EXAM_SPEAK.filter(function (w, i) { return E.speak[i]; }).length;
+        var h = '<div class="page-head"><h1>CEFR imtihoni</h1><p>Maqsad: fevralda B2, ya\'ni ' + NEED + ' ball va undan yuqori. Umumiy ball tört bölimning örtaçasi, şuning uçun birortasini taşlab bölmaydi.</p></div>' + nextStep() + '<div data-hub>' + tabs([
+            ['L', 'Listening', cnt(KEYS.slice(0, 6)) + ' / 6', '<p class="muted small">6 qism, 35 savol, 45 daqiqa. Imtihonda har bir matn ikki marta eşittiriladi.</p>' + KEYS.slice(0, 6).map(row).join('')],
+            ['R', 'Reading', cnt(KEYS.slice(6)) + ' / 5', '<p class="muted small">5 qism, 35 savol, 60 daqiqa.</p>' + KEYS.slice(6).map(row).join('')],
+            ['W', 'Writing', wn + ' / 8', '<p class="muted small">Döstga xat (50 söz), rasmiy xat (120–150 söz), maqola yoki post (180–200 söz). Jami 60 daqiqa.</p>' + EXAM_TASKS.writing.filter(function (w) { return !w.mock; }).map(function (w, i) { var r = E.write[i]; return '<a class="xrow" href="#/imtihon/yozma/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="' + (r ? 'ok' : '') + '">' + (r ? r.w + ' söz' : '') + '</em></a>'; }).join('') + src],
+            ['S', 'Speaking', sn + ' / 10', '<p class="muted small">Tört qism. Har bir savolga tayyor javob bor, uni tinglab, gapma-gap takrorlaysiz.</p>' + EXAM_SPEAK.map(function (w, i) { var r = E.speak[i]; return '<a class="xrow" href="#/imtihon/gapirish/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="ok">' + (r ? human(A().dayKey(new Date(r.at))) : '') + '</em></a>'; }).join('') + src],
+            ['M', 'Sinov', '3 variant', '<p class="muted">Uçta variant bor. Har birini bölimlab yoki uçta yozma bölimni birga topşiriş mumkin. Speaking imtihonda ham alohida ötadi. Yangi variantni oxirgi ikki haftaga saqlang.</p><div class="xmocks">' + SETS.map(function (n) {
                 var m = E.mocks[n] || {}, on = E.run && E.run.set === n;
                 var c = function (k, r) { return '<a class="btn btn-sm" href="#/imtihon/sinov/' + n + '/' + k + '"><b>' + SEC[k][0] + '</b><span>' + (r != null ? r : SEC[k][1] + ' daqiqa') + '</span></a>'; };
                 return '<div class="xmock"><h3>' + (n - 1) + '-variant' + (on ? ' <a class="small" href="#/imtihon/sinov/' + n + (E.run.mode === 'F' ? '' : '/' + E.run.mode) + '">davom etyapti</a>' : '') + '</h3><div>' + c('L', m.L != null ? m.L + ' / 35' : null) + c('R', m.R != null ? m.R + ' / 35' : null) + c('W', m.W != null ? m.W + ' söz' : null) + '<a class="btn btn-sm" href="#/imtihon/gapirish/' + (n + 5) + '/suhbat"><b>Speaking</b><span>' + (E.speak[n + 5] ? 'topşirilgan' : '15 daqiqa') + '</span></a>' + '<a class="btn btn-sm btn-primary" href="#/imtihon/sinov/' + n + '"><b>Töliq</b><span>' + (m.L != null && m.R != null ? 'natija' : '2 soat 45 daqiqa') + '</span></a></div></div>';
-            }).join('') + '</div></section>' +
-            '<section class="card" style="margin-top:18px"><h2>Tayyor strukturalar</h2><p class="muted">Xat, maqola va gapiriş uçun tayyor qoliplar, Listening va Reading uçun yeçiş usullari.</p><div class="btn-row"><a class="btn btn-primary" href="#/imtihon/strukturalar">Strukturalarni oçiş</a><a class="btn" href="#/daraja-testi">Daraja testi' + (s.diag.start ? ': ' + s.diag.lv : '') + '</a></div></section>' +
-            '<section class="card" style="margin-top:18px"><h2>Maqsad sozlamasi</h2><div class="setting"><label for="xDate">Imtihon kuni (aniq kun e\'lon qilingaç özgartiring)</label><input type="date" class="sel" id="xDate" value="' + examDay() + '"></div>' +
+            }).join('') + '</div>']
+        ], E.tab, 'Imtihon bölimlari') + '</div>' +
+            '<nav class="xlinks" aria-label="Yordamçi sahifalar"><a href="#/imtihon/strukturalar"><b>Tayyor strukturalar</b><small>Yoziş va gapiriş qoliplari, yeçiş usullari</small></a><a href="#/daraja-testi"><b>Daraja testi' + (s.diag.start ? ': ' + s.diag.lv : '') + '</b><small>24 savol, reja şunga moslaşadi</small></a></nav>' +
+            '<details class="card xset"><summary>Imtihon kuni va röyxatdan ötiş</summary><div class="setting"><label for="xDate">Imtihon kuni (aniq kun e\'lon qilingaç özgartiring)</label><input type="date" class="sel" id="xDate" value="' + examDay() + '"></div>' +
             '<div class="setting"><span>Röyxatdan ötiş ' + human(WIN.reg) + 'gaça, tölov 10-yanvargaça</span><button type="button" class="btn btn-sm" data-imt="reg">' + (E.reg ? 'Ötganman ✓' : 'Ötib böldim') + '</button></div>' +
-            '<p class="muted small" style="margin-bottom:0">Format: <a href="https://gov.uz/oz/uzbmb/sections/view/49512" target="_blank" rel="noopener">Bilim va malakalarni baholaş agentligi</a>. Sayt rasmiy ball qöymaydi: Listening va Reading\'da savol qiyinligi ham hisobga olinadi, Writing va Speaking\'ni esa ekspert baholaydi.</p></section>';
-        app.innerHTML = h;
+            '<p class="muted small" style="margin-bottom:0">Format: <a href="https://gov.uz/oz/uzbmb/sections/view/49512" target="_blank" rel="noopener">Bilim va malakalarni baholaş agentligi</a>. Sayt rasmiy ball qöymaydi: Listening va Reading\'da savol qiyinligi ham hisobga olinadi, Writing va Speaking\'ni esa ekspert baholaydi.</p></details>';
+        app.innerHTML = h; var on = app.querySelector('.xtab-list [aria-selected="true"]'); on.parentNode.scrollLeft = on.offsetLeft;
         document.getElementById('xDate').addEventListener('change', function () { if (this.value) { st().goal.date = this.value; A().save(); A().toast('Saqlandi, reja qayta hisoblandi'); } });
         return 'CEFR imtihoni';
     }
@@ -458,6 +483,7 @@
     /* ---------- Bosişlar ---------- */
     function showPlays(a, run) { var n = run ? run.plays[a.dataset.aud] || 0 : +(a.dataset.done || 0); a.querySelector('[data-n]').textContent = a.dataset.max ? (n >= 2 ? 'Ikki marta tinglandi' : (2 - n) + ' marta qoldi') : n ? n + ' marta tinglandi' : ''; a.querySelector('button').disabled = !!a.dataset.max && n >= 2; }
     document.addEventListener('click', function (e) {
+        var x = e.target.closest('[data-xt]'); if (x) return pickTab(x);
         var b = e.target.closest('[data-imt]'); if (!b) return;
         var k = b.dataset.imt;
         if (k === 'reg') { st().exam.reg = !st().exam.reg; A().save(); A().route(); }
@@ -475,9 +501,10 @@
     });
 
     window.IMT = {
-        h: { esc: esc, st: st, fmt: fmt, head: head, frameHtml: frameHtml, phraseHtml: phraseHtml, stopAudio: stopAudio },
+        h: { tabs: tabs, pickTab: pickTab, esc: esc, st: st, fmt: fmt, head: head, frameHtml: frameHtml, phraseHtml: phraseHtml, stopAudio: stopAudio },
         clean: clean, panel: panel, tasks: todayTasks, left: daysLeft,
         route: function (p) {
+            var tb = p[1] === 'qism' ? (p[2] || 'L')[0] : { yozma: 'W', gapirish: 'S', sinov: 'M' }[p[1]]; if (tb) st().exam.tab = tb;   // qaytganda şu tab oçiladi
             if (p[0] === 'daraja-testi') { need(TASKS, viewDiag); return 'Daraja testi'; }
             if (p[1] === 'qism') { need(TASKS.concat('imtihon-1'), function () { viewPart(p[2]); }); return PARTS[p[2]] ? PARTS[p[2]][0] : 'Imtihon'; }
             if (p[1] === 'sinov') {

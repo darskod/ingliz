@@ -135,3 +135,21 @@
 .src { margin: 16px 0 0; max-width: 90ch; }
 .xmock > div { grid-template-columns: repeat(5, 1fr); }
 @media (max-width: 760px) { .rep li, .voc div { grid-template-columns: minmax(0, 1fr); gap: 1px; } .xmock > div { grid-template-columns: 1fr 1fr; } }
+
+/* Bölim tablari: daftar ajratgiçlari kabi, tanlangani varaq bilan tutaşgan */
+.xtab-list { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; position: relative; z-index: 1; margin-bottom: -1px; } .xtab-list::-webkit-scrollbar { display: none; }
+.xtab-list button { flex: 0 1 auto; min-width: 0; min-height: 52px; padding: 7px 18px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--border); border-radius: 8px 8px 0 0; background: var(--surface-2); color: var(--muted); line-height: 1.25; }
+.xtab-list b { font-weight: 650; } .xtab-list small { font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xtab-list button:hover { color: var(--text); } .xtab-list button:focus-visible { box-shadow: inset 0 0 0 3px var(--primary); border-radius: 8px 8px 0 0; }
+.xtab-list [aria-selected="true"] { background: var(--card); color: var(--text); border-bottom-color: var(--card); box-shadow: inset 0 4px 0 var(--primary); }
+.xpanel { margin: 0; } .xpanel > p:first-child, .xpanel > h2:first-child { margin-top: 0; } .xpanel[hidden] { display: none; }
+.xtabs { scroll-margin-top: 80px; } .xnav { margin-top: 18px; }
+.xnext { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 26px; padding: 14px 18px; border-left: 5px solid var(--accent); background: var(--surface-2); }
+.xnext div { display: grid; } .xnext span, .xnext small { color: var(--muted); } .xnext b { font-size: 1.2rem; } .xnext .btn { flex: none; }
+.xlinks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 14px; } .xlinks a { display: grid; padding: 14px 18px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; text-decoration: none; } .xlinks a:hover b { text-decoration: underline; text-underline-offset: 4px; } .xlinks small { color: var(--muted); font-size: .92rem; }
+.xset summary, .vh summary { cursor: pointer; } .xset summary { font-weight: 650; } .xset[open] summary, .vh[open] summary { margin-bottom: 12px; }
+.vh { margin-bottom: 22px; } details.vh { padding-block: 14px; } .vh .vh-p { display: inline; margin: 0 0 0 6px; color: var(--muted); } .vh-ok { padding-left: 12px; border-left: 3px solid var(--success); }
+@media (max-width: 640px) {
+  .xtab-list { gap: 2px; padding: 0 2px; } .xtab-list button { flex: 1 0 auto; padding: 7px 3px; align-items: center; } .xtab-list b { font-size: .86rem; } .xtab-list small { font-size: .74rem; }
+  .xlinks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

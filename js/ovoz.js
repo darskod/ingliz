@@ -151,17 +151,17 @@
     /* ---------- Yordamçini yoqiş ---------- */
     function helperCard() {
         var k = mkey();
-        return '<section class="card vh" id="vh"><h2>Ovoz yordamçisi</h2>' + (ready ? '<p class="ok-line">Yoqilgan. Nutqingiz şu qurilmaning özida matnga aylantiriladi.</p>' :
-            '<p>Gapirganingizni matnga aylantirib, söz soni, tezlik, pauza, boğlovçi va köp uçraydigan xatolarni körsatadi. Ovozingiz heç qayerga yuborilmaydi.</p>' +
+        if (ready) return '<p class="vh vh-ok" id="vh"><b>Ovoz yordamçisi yoqilgan.</b> Nutqingiz şu qurilmaning özida matnga aylantiriladi.</p>';
+        return '<details class="card vh" id="vh"><summary><b>Ovoz yordamçisi</b> <span class="vh-p" role="status">' + (loading ? 'işga tuşmoqda…' : 'öçiq') + '</span></summary><p>Gapirganingizni matnga aylantirib, söz soni, tezlik, pauza, boğlovçi va köp uçraydigan xatolarni körsatadi. Ovozingiz heç qayerga yuborilmaydi.</p>' +
             (st().exam.asrOn ? '' : '<p class="muted small">Birinçi marta model yuklanadi, keyin brauzer xotirasidan oçiladi. Wi-Fi orqali yuklagan ma\'qul.</p>') +
-            '<div class="btn-row"><label class="vh-sel">Model <select class="sel" data-vh="m">' + Object.keys(MODELS).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + MODELS[x][1] + ', ' + MODELS[x][2] + ' MB</option>'; }).join('') + '</select></label><button type="button" class="btn btn-primary" data-vh="on">Yordamçini yoqiş</button></div><p class="vh-p" role="status"></p>') + '</section>';
+            '<div class="btn-row"><label class="vh-sel">Model <select class="sel" data-vh="m">' + Object.keys(MODELS).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + MODELS[x][1] + ', ' + MODELS[x][2] + ' MB</option>'; }).join('') + '</select></label><button type="button" class="btn btn-primary" data-vh="on">Yordamçini yoqiş</button></div></details>';
     }
     function turnOn(after) {
         var box = document.getElementById('vh'), sel = box && box.querySelector('select'), k = sel ? sel.value : mkey(), p = box && box.querySelector('.vh-p'), b = box && box.querySelector('[data-vh="on"]');
-        if (b) b.disabled = true; if (sel) sel.disabled = true; if (p) p.textContent = 'Model tayyorlanmoqda…';
-        return loadModel(k, function (n) { var q = document.querySelector('#vh .vh-p'); if (q) q.textContent = n >= 99 ? 'Model işga tuşmoqda…' : 'Yuklanmoqda: ' + n + '%'; }).then(function () {
+        if (b) b.disabled = true; if (sel) sel.disabled = true; if (p) p.textContent = 'model tayyorlanmoqda…';
+        return loadModel(k, function (n) { var q = document.querySelector('#vh .vh-p'); if (q) q.textContent = n >= 99 ? 'model işga tuşmoqda…' : 'yuklanmoqda: ' + n + '%'; }).then(function () {
             var x = document.getElementById('vh'); if (x) x.outerHTML = helperCard(); A().toast('Ovoz yordamçisi tayyor'); if (after) after(); return true;
-        }, function () { var x = document.getElementById('vh'); if (x) { x.outerHTML = helperCard(); document.querySelector('#vh .vh-p').textContent = 'Model yuklanmadi. Internetni tekşirib, qayta urining yoki yengil modelni tanlang.'; } return false; });
+        }, function () { var x = document.getElementById('vh'); if (x) { x.outerHTML = helperCard(); document.getElementById('vh').open = true; document.querySelector('#vh .vh-p').textContent = 'Model yuklanmadi. Internetni tekşirib, qayta urining yoki yengil modelni tanlang.'; } return false; });
     }
 
     function auto() { if (!ready && st().exam.asrOn) turnOn(runJobs); }      // model xotirada: özi yoqiladi
@@ -196,19 +196,22 @@
     /* ---------- Variant sahifasi ---------- */
     function pics(v) { return '<div class="pics"><p><b>1-rasm</b>' + esc(v.p12.a) + '</p><p><b>2-rasm</b>' + esc(v.p12.b) + '</p></div>'; }
     function sides(v) { var u = function (n, l) { return '<div><b>' + n + '</b><ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }; return '<div class="pics">' + u('For', v.p3.f) + u('Against', v.p3.g) + '</div>'; }
+    var keep = { n: -1, k: '1' };          // özgargan tab şu variant uçun eslab qolinadi
     function viewSpeak(n) {
-        n = +n; var v = window.EXAM_SPEAK[n], F = window.EXAM_TASKS.frames.speaking; if (!v) return A().notFound();
+        n = +n; if (keep.n !== n) keep = { n: n, k: '1' }; var v = window.EXAM_SPEAK[n], F = window.EXAM_TASKS.frames.speaking; if (!v) return A().notFound();
         var item = function (q, id, sec, prep, text) { return '<div class="sq">' + q + '<div class="sr"><button type="button" class="btn btn-sm" data-rec="' + id + '" data-sec="' + sec + '" data-prep="' + (prep || 0) + '">Javob beriş, ' + (sec >= 60 ? sec / 60 + ' daqiqa' : sec + ' soniya') + '</button><span class="so"></span></div><div class="res"></div>' + answer(id, text) + '</div>'; };
         var q = function (t, f) { return '<p>' + esc(t) + (f ? ' ' + ovBtn(f, t) : '') + '</p>'; };
         var sf = function (k) { return '<details class="scr"><summary>Tayyor struktura</summary>' + H.frameHtml(F[k]) + '</details>'; };
         var nx = (n + 1) % window.EXAM_SPEAK.length;
         A().app.innerHTML = H.head('', 'Gapiriş: ' + esc(v.t), 'Avval özingiz javob bering, keyin tayyor javobni tinglang va gapma-gap takrorlang.') +
             '<div class="btn-row vtop"><a class="btn btn-primary" href="#/imtihon/gapirish/' + n + '/suhbat">Imtihondagidek topşiriş</a><span class="muted small">Imtihon oluvçi savol beradi, vaqt özi sanaladi, 15 daqiqa</span></div>' + helperCard() +
-            '<section class="card"><h2>1.1. Özingiz haqingizda</h2><p class="muted small">Tayyorlaniş yöq. Uç-tört gap: javob, sabab, misol.</p>' + sf(0) + v.p1.map(function (x, j) { return item(q(x[0], n + '-q1' + j), n + '-a1' + j, 30, 0, x[1]); }).join('') + '</section>' +
-            '<section class="card"><h2>1.2. Ikki rasm</h2><p class="muted small">Imtihonda rasmlar beriladi. Bu yerda ularni tasavvur qiling.</p>' + sf(1) + pics(v) + v.p12.q.map(function (x, j) { return item(q(x[0], n + '-q2' + j), n + '-a2' + j, 30, 0, x[1]); }).join('') + '</section>' +
-            '<section class="card"><h2>2. Uzun javob</h2><p class="muted small">Uçala savolga bitta nutqda javob bering.</p>' + sf(2) + item(v.p2.q.map(function (x, j) { return q(x, j ? '' : n + '-q3'); }).join(''), n + '-a3', 120, 60, v.p2.a) + '</section>' +
-            '<section class="card"><h2>3. Tarafdor va qarşi</h2>' + sf(3) + item('<p><b>' + esc(v.p3.t) + '</b> ' + ovBtn(n + '-q4', v.p3.t) + '</p>' + sides(v), n + '-a4', 120, 60, v.p3.a) + '</section>' +
-            '<section class="card"><h2>Mavzu iboralari</h2><dl class="voc">' + v.v.map(function (x) { return '<div><dt><span class="say">' + esc(x[0]) + '</span></dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl><details class="scr"><summary>Umumiy tayyor iboralar</summary>' + H.phraseHtml() + '</details><div class="btn-row"><button type="button" class="btn btn-primary" id="sdone">Tugatdim</button><a class="btn" href="#/imtihon/gapirish/' + nx + '">Keyingi variant</a></div></section>';
+            H.tabs([
+                ['1', '1.1', 'özingiz', '<h2>1.1. Özingiz haqingizda</h2><p class="muted small">Tayyorlaniş yöq. Uç-tört gap: javob, sabab, misol.</p>' + sf(0) + v.p1.map(function (x, j) { return item(q(x[0], n + '-q1' + j), n + '-a1' + j, 30, 0, x[1]); }).join('') + '<div class="btn-row xnav"><button type="button" class="btn" data-go="2">Keyingisi: 1.2. Ikki rasm</button></div>'],
+                ['2', '1.2', 'rasmlar', '<h2>1.2. Ikki rasm</h2><p class="muted small">Imtihonda rasmlar beriladi. Bu yerda ularni tasavvur qiling.</p>' + sf(1) + pics(v) + v.p12.q.map(function (x, j) { return item(q(x[0], n + '-q2' + j), n + '-a2' + j, 30, 0, x[1]); }).join('') + '<div class="btn-row xnav"><button type="button" class="btn" data-go="3">Keyingisi: 2. Uzun javob</button></div>'],
+                ['3', '2', 'hikoya', '<h2>2. Uzun javob</h2><p class="muted small">Uçala savolga bitta nutqda javob bering.</p>' + sf(2) + item(v.p2.q.map(function (x, j) { return q(x, j ? '' : n + '-q3'); }).join(''), n + '-a3', 120, 60, v.p2.a) + '<div class="btn-row xnav"><button type="button" class="btn" data-go="4">Keyingisi: 3. Tarafdor va qarşi</button></div>'],
+                ['4', '3', 'bahs', '<h2>3. Tarafdor va qarşi</h2>' + sf(3) + item('<p><b>' + esc(v.p3.t) + '</b> ' + ovBtn(n + '-q4', v.p3.t) + '</p>' + sides(v), n + '-a4', 120, 60, v.p3.a) + '<div class="btn-row xnav"><button type="button" class="btn" data-go="5">Keyingisi: Mavzu iboralari</button></div>'],
+                ['5', 'Sözlar', 'va yakun', '<h2>Mavzu iboralari</h2><dl class="voc">' + v.v.map(function (x) { return '<div><dt><span class="say">' + esc(x[0]) + '</span></dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl><details class="scr"><summary>Umumiy tayyor iboralar</summary>' + H.phraseHtml() + '</details><div class="btn-row"><button type="button" class="btn btn-primary" id="sdone">Tugatdim</button><a class="btn" href="#/imtihon/gapirish/' + nx + '">Keyingi variant</a></div>']
+            ], keep.n === n ? keep.k : '1', 'Speaking qismlari');
         document.getElementById('sdone').onclick = function () { save(n); location.hash = '#/imtihon'; };
         auto();
         return 'Gapiriş';
@@ -246,7 +249,7 @@
     }
     var streams = [];
     function off(s) { if (s) s.getTracks().forEach(function (x) { x.stop(); }); }
-    function toHelper() { var x = document.getElementById('vh'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function toHelper() { var x = document.getElementById('vh'); if (x) { x.open = true; x.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
 
     /* ---------- Imtihon oluvçi bilan suhbat ---------- */
     var talkId = 0;
@@ -305,12 +308,14 @@
             H.stopAudio(); stop(); sh++; var it = b.closest('.sq'), res = it.querySelector('.res'); res.innerHTML = '';
             record(it.querySelector('.so'), { sec: +b.dataset.sec, prep: +b.dataset.prep }, function (blob) { showAnswer(res, blob, b.dataset.rec, +b.dataset.sec); });
         }
+        else if ((b = t.closest('[data-go]'))) { H.pickTab(document.getElementById('xt-' + b.dataset.go), true); document.querySelector('.xtabs').scrollIntoView({ block: 'start' }); }
         else if ((b = t.closest('[data-vh]'))) { if (b.dataset.vh === 'on') turnOn(runJobs); else if (b.dataset.vh === 'go') { e.preventDefault(); toHelper(); } }
     });
     document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sn')) { e.preventDefault(); e.target.click(); } });
 
     window.OVZ = {
         speak: viewSpeak, talk: viewTalk, stop: stop,
+        tab: function (k) { keep.k = k; sh++; stop(); cancelRec(); streams.forEach(off); streams = []; document.querySelectorAll('.shb').forEach(function (x) { x.onclick = null; x.innerHTML = ''; }); },   // yaşirin qismda yozuv davom etmasin
         clean: function () { talkId++; sh++; stop(); cancelRec(); streams.forEach(off); streams = []; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; },
         _t: { analyse: analyse, match: match, vad: vad, toPcm: toPcm, hear: hear, load: loadModel }
     };

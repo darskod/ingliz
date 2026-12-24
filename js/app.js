@@ -860,6 +860,12 @@
             this.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
         var si = $('#searchInput'), st;
+        // Telefonda qidiruv ikonkaga yiğilgan: bosilganda butun sarlavha enini egallaydi
+        var hd = $('.header-inner'), sb = $('#searchBtn');
+        function searchOpen(on, back) { hd.classList.toggle('searching', on); sb.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) si.focus(); else if (back) sb.focus(); }
+        sb.addEventListener('click', function () { $('#mainNav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); searchOpen(true); });
+        $('#searchX').addEventListener('click', function () { si.value = ''; clearTimeout(st); searchOpen(false, true); });
+        window.addEventListener('hashchange', function () { if (location.hash.indexOf('#/qidiruv') !== 0) { if (document.activeElement === si) si.blur(); si.value = ''; searchOpen(false); } });
         si.addEventListener('input', function () {
             clearTimeout(st);
             st = setTimeout(function () {
@@ -867,7 +873,7 @@
                 if (v) { var target = '#/qidiruv?q=' + encodeURIComponent(v); if (location.hash !== target) location.replace(target); }
             }, 220);
         });
-        si.addEventListener('keydown', function (e) { if (e.key === 'Escape') { si.value = ''; si.blur(); } });
+        si.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var was = hd.classList.contains('searching') && sb.offsetParent === null; si.value = ''; clearTimeout(st); si.blur(); searchOpen(false, was); } });
         window.addEventListener('hashchange', function () { document.onkeydown = null; route(); });
         route();
     }
