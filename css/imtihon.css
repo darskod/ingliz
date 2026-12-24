@@ -96,3 +96,22 @@
 .mat select { max-width: 620px; }
 .xq .xo { max-width: 620px; }
 @media (min-width: 1000px) { .xcols { grid-template-columns: 1fr 1fr; } }
+
+/* Sinov variantlari va strukturalar */
+.xmock { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--border); }
+.xmock h3 { margin: 0; font-size: 1.12rem; } .xmock h3 .small { display: block; font-weight: 500; }
+.xmock > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.xmock .btn { flex-direction: column; align-items: flex-start; gap: 0; min-height: 56px; padding: 8px 13px; line-height: 1.35; }
+.xmock .btn span { font-weight: 500; opacity: .8; }
+.frame ol { list-style: none; margin: 0; padding: 0; }
+.frame li { display: grid; grid-template-columns: 9.2em minmax(0, 1fr); gap: 12px; padding: 8px 0; margin: 0; border-top: 1px solid var(--border); }
+.frame li b { color: var(--primary); font-weight: 650; }
+.frame-tip { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); }
+.xcols h3 { margin-top: 0; }
+#app > h2 { margin: 34px 0 14px; }
+.how { margin-bottom: 18px; } .how-row { padding: 12px 0; border-top: 1px solid var(--border); } .how-row:first-child { border-top: 0; } .how-row a { font-weight: 650; } .how-row p { margin: 4px 0 0; max-width: 78ch; }
+.warn-line { padding: 10px 14px; border-left: 3px solid var(--danger); background: var(--surface-2); }
+@media (max-width: 760px) {
+  .xmock { grid-template-columns: minmax(0, 1fr); gap: 8px; } .xmock > div { grid-template-columns: 1fr 1fr; }
+  .frame li { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+}

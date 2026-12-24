@@ -586,7 +586,10 @@
             var now = Date.now();
             var due = words.filter(function (w) { var s = S.srs[w.key]; return s && s.d <= now; })
                 .sort(function (a, b) { return S.srs[a.key].d - S.srs[b.key].d; });
-            var fresh = words.filter(function (w) { return !S.srs[w.key]; }).slice(0, newLeftToday());
+            var fresh = words.filter(function (w) { return !S.srs[w.key]; });
+            // Daraja testi B1 yoki B2 bölsa, avval B2 sözlari
+            if (topic === 'all' && /B/.test(S.diag.start || '')) fresh = fresh.filter(function (w) { return VOCAB_BY_ID[w.topic].b2; }).concat(fresh.filter(function (w) { return !VOCAB_BY_ID[w.topic].b2; }));
+            fresh = fresh.slice(0, newLeftToday());
             queue = due.concat(fresh);
             done = 0; total = queue.length;
             showCard();
