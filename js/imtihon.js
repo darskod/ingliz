@@ -24,7 +24,8 @@
     };
     var KEYS = Object.keys(PARTS), SETS = [2, 3, 4];
     var SEC = { L: ['Listening', 45], R: ['Reading', 60], W: ['Writing', 60] };
-    var TASKS = ['imtihon-topshiriq', 'imtihon-namuna'];
+    var TASKS = ['imtihon-topshiriq', 'imtihon-namuna', 'imtihon-yozma'];
+    var SPEAK = ['imtihon-topshiriq', 'imtihon-namuna', 'imtihon-gapirish', 'ovoz-vaqt', 'ovoz'];
     function wIdx(n) { return n + 6; }                 // sinov uçun alohida yozma mavzular: 8, 9, 10
     var loaded = {}, timer = 0, player = null;
 
@@ -58,7 +59,7 @@
     function daysLeft() { return Math.round((dateOf(examDay()) - dateOf(today())) / DAY); }
     function isToday(at) { return !!at && A().dayKey(new Date(at)) === today(); }
     function words(t) { return (String(t).match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || []).length; }
-    function clean() { clearInterval(timer); timer = 0; stopAudio(); if (rec) rec.cancel(); }
+    function clean() { clearInterval(timer); timer = 0; stopAudio(); if (window.OVZ) OVZ.clean(); }
 
     /* ---------- Kunlik reja ---------- */
     var ORDER = ['A1', 'A2', 'B1', 'B2'];
@@ -107,8 +108,8 @@
             T.push({ t: 'Yozma iş', d: '2 ta xat va maqola, 60 daqiqa', h: '#/imtihon/yozma/' + w, ok: Object.keys(E.write).some(function (i) { return isToday(E.write[i].at); }) });
         }
         if (!writeDay && (ph > 0 || wd === 2 || wd === 4 || wd === 6)) {
-            var sp = Object.keys(E.speak).length % 8;
-            T.push({ t: 'Gapiriş', d: 'Tört qism, 10 daqiqa', h: '#/imtihon/gapirish/' + sp, ok: Object.keys(E.speak).some(function (i) { return isToday(E.speak[i].at); }) });
+            var sp = Object.keys(E.speak).length % 10;
+            T.push({ t: 'Gapiriş', d: 'Imtihon oluvçi bilan suhbat, 15 daqiqa', h: '#/imtihon/gapirish/' + sp + '/suhbat', ok: Object.keys(E.speak).some(function (i) { return isToday(E.speak[i].at); }) });
         }
         return T;
     }
@@ -133,7 +134,7 @@
     }
 
     /* ---------- Ovoz: gapma-gap öqiydi, suhbatda ikki xil ovoz ---------- */
-    function stopAudio() { if (player) { player.dead = true; player = null; } try { speechSynthesis.cancel(); } catch (e) { } }
+    function stopAudio() { if (window.OVZ) OVZ.stop(); if (player) { player.dead = true; player = null; } try { speechSynthesis.cancel(); } catch (e) { } }
     function voicePair() {
         var v = A().voices().filter(function (x) { return /^en/i.test(x.lang); });
         var W = /female|zira|jenny|aria|samantha|susan|hazel|sonia|libby|michelle|ana\b/i, M = /\bmale|david|mark|guy|george|ryan|daniel|james|alex|christopher|eric/i;
@@ -254,11 +255,12 @@
             '<div class="xcols"><section class="card"><h2>Listening</h2><p class="muted small">6 qism, 35 savol, 45 daqiqa. Imtihonda har bir matn ikki marta eşittiriladi.</p>' + KEYS.slice(0, 6).map(row).join('') + '</section>' +
             '<section class="card"><h2>Reading</h2><p class="muted small">5 qism, 35 savol, 60 daqiqa.</p>' + KEYS.slice(6).map(row).join('') + '</section>' +
             '<section class="card"><h2>Writing</h2><p class="muted small">Döstga xat (50 söz), rasmiy xat (120–150 söz), maqola yoki post (180–200 söz). Jami 60 daqiqa.</p>' + EXAM_TASKS.writing.filter(function (w) { return !w.mock; }).map(function (w, i) { var r = E.write[i]; return '<a class="xrow" href="#/imtihon/yozma/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="' + (r ? 'ok' : '') + '">' + (r ? r.w + ' söz' : '') + '</em></a>'; }).join('') + '</section>' +
-            '<section class="card"><h2>Speaking</h2><p class="muted small">Tört qism. Oxirgi ikki qismda bir daqiqa öylab, ikki daqiqa gapirasiz.</p>' + EXAM_TASKS.speaking.map(function (w, i) { var r = E.speak[i]; return '<a class="xrow" href="#/imtihon/gapirish/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="ok">' + (r ? human(A().dayKey(new Date(r.at))) : '') + '</em></a>'; }).join('') + '</section></div>' +
-            '<section class="card" style="margin-top:18px"><h2>Sinov imtihoni</h2><p class="muted">Uçta variant bor. Har birini töliq yoki bölimlab topşiriş mumkin. Yangi variantni oxirgi ikki haftaga saqlang.</p><div class="xmocks">' + SETS.map(function (n) {
+            '<section class="card"><h2>Speaking</h2><p class="muted small">Tört qism. Har bir savolga tayyor javob bor, uni tinglab, gapma-gap takrorlaysiz.</p>' + EXAM_SPEAK.map(function (w, i) { var r = E.speak[i]; return '<a class="xrow" href="#/imtihon/gapirish/' + i + '"><b>' + (i + 1) + '</b><span>' + esc(w.t) + '</span><em class="ok">' + (r ? human(A().dayKey(new Date(r.at))) : '') + '</em></a>'; }).join('') + '</section></div>' +
+            '<p class="muted small src">Writing va Speaking savollari, Reading 1-qism va Listening 2-qism mavzulari oçiq Telegram kanallarida (<a href="https://t.me/s/MultiLevelRecord" target="_blank" rel="noopener">MultiLevelRecord</a>, <a href="https://t.me/s/multilevelB2C1" target="_blank" rel="noopener">multilevelB2C1</a>) xabar qilingan va mavzusi köp takrorlangan savollardan olingan, 2024-oktyabr – 2026-dekabr. Agentlik rasmiy röyxat e\'lon qilmaydi, şuning uçun aynan şu savollar tuşişi kafolatlanmaydi.</p>' +
+            '<section class="card" style="margin-top:18px"><h2>Sinov imtihoni</h2><p class="muted">Uçta variant bor. Har birini bölimlab yoki uçta yozma bölimni birga topşiriş mumkin. Speaking imtihonda ham alohida ötadi. Yangi variantni oxirgi ikki haftaga saqlang.</p><div class="xmocks">' + SETS.map(function (n) {
                 var m = E.mocks[n] || {}, on = E.run && E.run.set === n;
                 var c = function (k, r) { return '<a class="btn btn-sm" href="#/imtihon/sinov/' + n + '/' + k + '"><b>' + SEC[k][0] + '</b><span>' + (r != null ? r : SEC[k][1] + ' daqiqa') + '</span></a>'; };
-                return '<div class="xmock"><h3>' + (n - 1) + '-variant' + (on ? ' <a class="small" href="#/imtihon/sinov/' + n + (E.run.mode === 'F' ? '' : '/' + E.run.mode) + '">davom etyapti</a>' : '') + '</h3><div>' + c('L', m.L != null ? m.L + ' / 35' : null) + c('R', m.R != null ? m.R + ' / 35' : null) + c('W', m.W != null ? m.W + ' söz' : null) + '<a class="btn btn-sm btn-primary" href="#/imtihon/sinov/' + n + '"><b>Töliq</b><span>' + (m.L != null && m.R != null ? 'natija' : '2 soat 45 daqiqa') + '</span></a></div></div>';
+                return '<div class="xmock"><h3>' + (n - 1) + '-variant' + (on ? ' <a class="small" href="#/imtihon/sinov/' + n + (E.run.mode === 'F' ? '' : '/' + E.run.mode) + '">davom etyapti</a>' : '') + '</h3><div>' + c('L', m.L != null ? m.L + ' / 35' : null) + c('R', m.R != null ? m.R + ' / 35' : null) + c('W', m.W != null ? m.W + ' söz' : null) + '<a class="btn btn-sm" href="#/imtihon/gapirish/' + (n + 5) + '/suhbat"><b>Speaking</b><span>' + (E.speak[n + 5] ? 'topşirilgan' : '15 daqiqa') + '</span></a>' + '<a class="btn btn-sm btn-primary" href="#/imtihon/sinov/' + n + '"><b>Töliq</b><span>' + (m.L != null && m.R != null ? 'natija' : '2 soat 45 daqiqa') + '</span></a></div></div>';
             }).join('') + '</div></section>' +
             '<section class="card" style="margin-top:18px"><h2>Tayyor strukturalar</h2><p class="muted">Xat, maqola va gapiriş uçun tayyor qoliplar, Listening va Reading uçun yeçiş usullari.</p><div class="btn-row"><a class="btn btn-primary" href="#/imtihon/strukturalar">Strukturalarni oçiş</a><a class="btn" href="#/daraja-testi">Daraja testi' + (s.diag.start ? ': ' + s.diag.lv : '') + '</a></div></section>' +
             '<section class="card" style="margin-top:18px"><h2>Maqsad sozlamasi</h2><div class="setting"><label for="xDate">Imtihon kuni (aniq kun e\'lon qilingaç özgartiring)</label><input type="date" class="sel" id="xDate" value="' + examDay() + '"></div>' +
@@ -434,7 +436,7 @@
         var w = EXAM_TASKS.writing[i], app = A().app, E = st().exam;
         if (!w || (w.mock && !E.write[i])) return A().notFound();
         var D = (E.draft = E.draft || {}), d = D[i] = D[i] || ['', '', ''];
-        app.innerHTML = head('', 'Yozma iş: ' + esc(w.t)) + '<div class="card">' + mail(w) + (w.mock ? '<p>Sinov topşirildi. Endi matningizni namuna bilan soliştiring va tuzating.</p>' : '<div class="btn-row"><button type="button" class="btn btn-primary" id="wt">60 daqiqani boşlaş</button><b id="wtime" role="timer"></b></div>') + '</div>' +
+        app.innerHTML = head('', 'Yozma iş: ' + esc(w.t), 'Şunga öxşaş savol xabar qilingan: ' + w.d + '.') + '<div class="card">' + mail(w) + (w.mock ? '<p>Sinov topşirildi. Endi matningizni namuna bilan soliştiring va tuzating.</p>' : '<div class="btn-row"><button type="button" class="btn btn-primary" id="wt">60 daqiqani boşlaş</button><b id="wtime" role="timer"></b></div>') + '</div>' +
             WT.map(function (t, k) { return '<section class="card wr"><h2>' + t[0] + '</h2><p>' + esc(w[t[4]]) + '</p><details class="scr"><summary>Tayyor struktura</summary>' + frameHtml(frameFor(w, k)) + '</details>' + area(k, d[k], t[0]) + '<details class="scr"><summary>Namuna javob' + (w.mock ? '' : ' (avval özingiz yozing)') + '</summary>' + w.m[k].split('\n').map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '<p class="muted small">' + words(w.m[k]) + ' söz</p></details></section>'; }).join('') +
             '<section class="card"><h2>Topşirişdan oldin tekşiring</h2>' + CHECK.map(function (c) { return '<label class="xo"><input type="checkbox"><span>' + c + '</span></label>'; }).join('') + '<p class="muted small">Sayt inşoga ball qöymaydi. Matnni nusxalab, öqituvçingizga yuboring.</p><div class="btn-row"><button type="button" class="btn btn-primary" id="wdone">Tugatdim</button><button type="button" class="btn" id="wcopy">Matnni nusxalaş</button></div></section>';
         wireAreas(app, d);
@@ -453,45 +455,6 @@
         return 'Yozma iş';
     }
 
-    /* ---------- Speaking ---------- */
-    var rec = null;
-    function record(sec, prep, el, done) {
-        var me = rec = {}, stream = null, mr = null, chunks = [], t = 0;
-        me.cancel = function () { clearInterval(t); if (mr && mr.state !== 'inactive') { mr.onstop = null; mr.stop(); } if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); rec = null; el.innerHTML = ''; };
-        function run(label, s, next) {
-            var end = Date.now() + s * 1000, paint = function () { var r = (end - Date.now()) / 1000; if (r <= 0) { clearInterval(t); next(); } else el.innerHTML = '<b class="' + label[0] + '">' + label[1] + ' ' + fmt(r) + '</b><button type="button" class="btn btn-sm">' + label[2] + '</button>'; };
-            clearInterval(t); paint(); t = setInterval(paint, 500);
-            el.onclick = function (e) { if (e.target.closest('button')) { clearInterval(t); next(); } };
-        }
-        function talk() {
-            if (mr) mr.start();
-            run(['on', mr ? 'Yozilyapti' : 'Gapiring', 'Tugatdim'], sec, function () {
-                el.onclick = null;
-                var end = function (url) { if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); rec = null; el.innerHTML = url ? '<audio controls src="' + url + '"></audio>' : '<span class="muted">Vaqt tugadi</span>'; done(); };
-                if (mr) { mr.onstop = function () { end(URL.createObjectURL(new Blob(chunks, { type: mr.mimeType }))); }; mr.stop(); } else end('');
-            });
-        }
-        function go() { prep ? run(['prep', 'Öylang', 'Tayyorman'], prep, talk) : talk(); }
-        if (navigator.mediaDevices && window.MediaRecorder) {
-            el.innerHTML = '<span class="muted">Mikrofonga ruxsat bering…</span>';
-            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { if (rec !== me) return s.getTracks().forEach(function (x) { x.stop(); }); stream = s; mr = new MediaRecorder(s); mr.ondataavailable = function (e) { chunks.push(e.data); }; go(); }, function () { if (rec === me) { A().toast('Mikrofonsiz davom etamiz: faqat vaqt sanaladi'); go(); } });
-        } else go();
-    }
-    function viewSpeak(i) {
-        var w = EXAM_TASKS.speaking[+i], app = A().app; if (!w) return A().notFound();
-        var item = function (q, sec, prep) { return '<div class="sq"><div>' + q + '</div><div class="sr" data-sec="' + sec + '" data-prep="' + (prep || 0) + '"><button type="button" class="btn btn-sm" data-imt="rec">Javob beriş, ' + (sec >= 60 ? sec / 60 + ' daqiqa' : sec + ' soniya') + '</button><span class="so"></span></div></div>'; };
-        var sf = function (k) { return '<details class="scr"><summary>Tayyor struktura</summary>' + frameHtml(EXAM_TASKS.frames.speaking[k]) + '</details>'; };
-        var q = function (t) { return '<p>' + esc(t) + ' ' + A().sayBtn(t) + '</p>'; };
-        app.innerHTML = head('', 'Gapiriş: ' + esc(w.t), 'Javobingiz şu qurilmada yoziladi va heç qayerga yuborilmaydi. Sahifadan çiqsangiz, yozuv öçadi.') +
-            '<section class="card"><h2>1.1. Özingiz haqingizda</h2><p class="muted small">Tayyorlaniş yöq. Uç-tört gap: javob, sabab, misol.</p>' + sf(0) + w.p1.map(function (x) { return item(q(x), 30); }).join('') + '</section>' +
-            '<section class="card"><h2>1.2. Ikki rasm</h2><p class="muted small">Imtihonda rasmlar beriladi. Bu yerda ularni tasavvur qiling.</p>' + sf(1) + '<div class="pics"><p><b>1-rasm</b>' + esc(w.p12[0]) + '</p><p><b>2-rasm</b>' + esc(w.p12[1]) + '</p></div>' + w.p12.slice(2).map(function (x) { return item(q(x), 30); }).join('') + '</section>' +
-            '<section class="card"><h2>2. Uzun javob</h2><p class="muted small">Uçala savolga bitta nutqda javob bering.</p>' + sf(2) + item(w.p2.map(q).join(''), 120, 60) + '</section>' +
-            '<section class="card"><h2>3. Tarafdor va qarşi</h2>' + sf(3) + item('<p><b>' + esc(w.p3[0]) + '</b> ' + A().sayBtn(w.p3[0]) + '</p><div class="pics"><div><b>For</b><ul>' + w.p3[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div><div><b>Against</b><ul>' + w.p3[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>', 120, 60) + '</section>' +
-            '<section class="card"><h2>Tayyor iboralar</h2>' + phraseHtml() + '<div class="btn-row"><button type="button" class="btn btn-primary" id="sdone">Tugatdim</button></div></section>';
-        document.getElementById('sdone').onclick = function () { st().exam.speak[i] = { at: Date.now() }; A().logActivity(15); A().toast('Saqlandi'); location.hash = '#/imtihon'; };
-        return 'Gapiriş';
-    }
-
     /* ---------- Bosişlar ---------- */
     function showPlays(a, run) { var n = run ? run.plays[a.dataset.aud] || 0 : +(a.dataset.done || 0); a.querySelector('[data-n]').textContent = a.dataset.max ? (n >= 2 ? 'Ikki marta tinglandi' : (2 - n) + ' marta qoldi') : n ? n + ' marta tinglandi' : ''; a.querySelector('button').disabled = !!a.dataset.max && n >= 2; }
     document.addEventListener('click', function (e) {
@@ -499,7 +462,6 @@
         var k = b.dataset.imt;
         if (k === 'reg') { st().exam.reg = !st().exam.reg; A().save(); A().route(); }
         else if (k === 'again') A().route();
-        else if (k === 'rec') { stopAudio(); if (rec) rec.cancel(); var r = b.closest('.sr'); record(+r.dataset.sec, +r.dataset.prep, r.querySelector('.so'), function () { }); }
         else if (k === 'play') {
             var a = b.closest('.aud'), run = a.dataset.max ? st().exam.run : null;
             if (a.classList.contains('playing') && !run) { stopAudio(); a.classList.remove('playing'); b.textContent = b.dataset.t; return; }
@@ -513,6 +475,7 @@
     });
 
     window.IMT = {
+        h: { esc: esc, st: st, fmt: fmt, head: head, frameHtml: frameHtml, phraseHtml: phraseHtml, stopAudio: stopAudio },
         clean: clean, panel: panel, tasks: todayTasks, left: daysLeft,
         route: function (p) {
             if (p[0] === 'daraja-testi') { need(TASKS, viewDiag); return 'Daraja testi'; }
@@ -529,9 +492,9 @@
                 return 'Sinov imtihoni';
             }
             if (p[1] === 'yozma') { need(TASKS, function () { viewWrite(p[2]); }); return 'Yozma iş'; }
-            if (p[1] === 'gapirish') { need(TASKS, function () { viewSpeak(p[2]); }); return 'Gapiriş'; }
+            if (p[1] === 'gapirish') { need(SPEAK, function () { p[3] === 'suhbat' ? OVZ.talk(p[2]) : OVZ.speak(p[2]); }); return p[3] === 'suhbat' ? 'Suhbat' : 'Gapiriş'; }
             if (p[1] === 'strukturalar') { need(TASKS, viewFrames); return 'Tayyor strukturalar'; }
-            need(TASKS, viewHub); return 'CEFR imtihoni';
+            need(TASKS.concat('imtihon-gapirish'), viewHub); return 'CEFR imtihoni';
         }
     };
 })();

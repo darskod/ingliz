@@ -115,3 +115,23 @@
   .xmock { grid-template-columns: minmax(0, 1fr); gap: 8px; } .xmock > div { grid-template-columns: 1fr 1fr; }
   .frame li { grid-template-columns: minmax(0, 1fr); gap: 1px; }
 }
+
+/* Speaking: tayyor javob, yordamçi, suhbat */
+.vtop { align-items: center; margin-bottom: 18px; }
+.vh-sel { display: inline-flex; align-items: center; gap: 10px; } .vh-p { margin: 10px 0 0; font-weight: 600; } .vh-p:empty { display: none; }
+.ok-line { margin: 0; padding-left: 12px; border-left: 3px solid var(--success); }
+.ans { margin-top: 14px; } .res:empty { display: none; }
+.ans-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 14px; }
+.sents p { margin: 0 0 12px; font-size: 1.08rem; line-height: 1.75; max-width: 74ch; }
+.sn { cursor: pointer; border-radius: 4px; padding: 2px 1px; } .sn:hover { background: var(--surface-2); } .sn.on { background: var(--accent); color: #17202d; }
+.shc { margin-top: 12px; padding: 16px 18px; border: 1.5px solid var(--text); background: var(--surface-2); } .shs { font-size: 1.3rem; line-height: 1.6; margin: 4px 0 12px; } .shc .btn-row { margin-top: 14px; }
+.w-ok { color: var(--success); } .w-no { color: var(--danger); text-decoration: underline; text-underline-offset: 4px; }
+.res audio { width: min(100%, 420px); height: 42px; margin: 12px 0 4px; } .heard { padding: 10px 14px; background: var(--surface-2); max-width: 78ch; }
+.rep { list-style: none; margin: 10px 0 14px; padding: 0; } .rep li { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 12px; margin: 0; padding: 8px 0 8px 12px; border-left: 4px solid var(--border); border-top: 1px solid var(--border); }
+.rep .good { border-left-color: var(--success); } .rep .mid { border-left-color: var(--accent); } .rep .bad { border-left-color: var(--danger); }
+.voc { margin: 0; } .voc div { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); } .voc dt { font-weight: 650; } .voc dd { margin: 0; }
+.talk .tq { font-size: 1.35rem; font-weight: 600; line-height: 1.45; margin: 0 0 12px; } .talk .so { margin-top: 18px; min-height: 44px; } .talk .rt { font-size: 1.5rem; }
+.talk + .btn-row { margin-top: 16px; }
+.src { margin: 16px 0 0; max-width: 90ch; }
+.xmock > div { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 760px) { .rep li, .voc div { grid-template-columns: minmax(0, 1fr); gap: 1px; } .xmock > div { grid-template-columns: 1fr 1fr; } }

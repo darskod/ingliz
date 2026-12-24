@@ -52,6 +52,14 @@
         try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { S = {}; }
         Object.keys(DEFAULTS).forEach(function (k) { if (S[k] == null || typeof S[k] !== 'object') S[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
         ['parts', 'mocks', 'write', 'speak'].forEach(function (k) { if (!S.exam[k]) S.exam[k] = {}; });
+        // Savollar yangilandi (v2): eski matnlarga tegişli javoblar "old" ga olinadi, yangi savollar toza boşlanadi
+        if (S.exam.v !== 2) {
+            var X = S.exam, o = {};
+            ['write', 'draft', 'speak', 'mocks', 'run', 'wrun'].forEach(function (k) { if (X[k] && Object.keys(X[k]).length) o[k] = X[k]; delete X[k]; });
+            ['1-L2', '1-R1'].forEach(function (k) { if (X.parts[k]) { o[k] = X.parts[k]; delete X.parts[k]; } });
+            if (Object.keys(o).length) X.old = o;
+            X.mocks = {}; X.write = {}; X.speak = {}; X.v = 2;
+        }
         // B2 maqsadi uçun kuniga 20 ta yangi söz (keyin sozlamadan özgartirsa böladi)
         if (!S.goal.set) { S.goal.set = 1; if (!S.settings.newPerDay || S.settings.newPerDay === 10) S.settings.newPerDay = 20; }
         Object.keys(DEFAULTS.settings).forEach(function (k) { if (S.settings[k] === undefined) S.settings[k] = DEFAULTS.settings[k]; });
